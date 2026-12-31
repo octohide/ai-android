@@ -54,6 +54,7 @@ object Billing {
                 }
             }
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .enableAutoServiceReconnection()
             .build()
     }
 
@@ -99,7 +100,9 @@ object Billing {
         val params = QueryProductDetailsParams.newBuilder().setProductList(ids.map {
             QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(type).build()
         }).build()
-        return c.queryProductDetails(params).productDetailsList.orEmpty()
+        return suspendCancellableCoroutine { cont ->
+            c.queryProductDetailsAsync(params) { _, result -> if (cont.isActive) cont.resume(result.productDetailsList) }
+        }
     }
 
     fun buy(activity: Activity, item: StoreItem) {
@@ -127,13 +130,17 @@ object Billing {
             val c = client!!
             var found = 0
             for (type in listOf(BillingClient.ProductType.INAPP, BillingClient.ProductType.SUBS)) {
-                c.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build()).purchasesList
+                purchases(c, type)
                     .filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
                     .filter { type == BillingClient.ProductType.SUBS || !it.isAcknowledged }
                     .forEach { found++; handle(it, quiet = !userAsked) }
             }
             if (userAsked && found == 0) message.value = "No purchases to restore"
         }
+    }
+
+    private suspend fun purchases(c: BillingClient, type: String): List<Purchase> = suspendCancellableCoroutine { cont ->
+        c.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build()) { _, list -> if (cont.isActive) cont.resume(list) }
     }
 
     private fun handle(p: Purchase, quiet: Boolean = false) {
@@ -151,8 +158,8 @@ object Billing {
                 balance.value = newBalance
                 val c = client
                 if (c != null) {
-                    if (isPack) runCatching { c.consumePurchase(ConsumeParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) }
-                    else if (!p.isAcknowledged) runCatching { c.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) }
+                    if (isPack) c.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { _, _ -> }
+                    else if (!p.isAcknowledged) c.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { }
                 }
                 if (!quiet) message.value = if (isPack) "Credits added. Balance: ⚡$newBalance" else "Premium is on. Balance: ⚡$newBalance"
             } catch (e: ApiError) {

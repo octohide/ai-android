@@ -15,7 +15,7 @@ workflows:
             exit 1
           fi
       - name: Gradle wrapper
-        script: gradle wrapper --gradle-version 8.9 --distribution-type bin
+        script: gradle wrapper --gradle-version 8.13 --distribution-type bin
       - name: Build APK
         script: ./gradlew assembleDebug --no-daemon
     artifacts:
@@ -35,7 +35,7 @@ workflows:
       - name: Check Firebase config
         script: test -f app/google-services.json
       - name: Gradle wrapper
-        script: gradle wrapper --gradle-version 8.9 --distribution-type bin
+        script: gradle wrapper --gradle-version 8.13 --distribution-type bin
       - name: Build AAB
         script: ./gradlew bundleRelease --no-daemon
     artifacts:
