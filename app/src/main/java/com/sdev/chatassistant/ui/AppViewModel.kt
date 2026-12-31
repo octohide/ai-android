@@ -50,6 +50,42 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { com.sdev.chatassistant.data.Billing.balance.collect { b -> if (b != null) { balance = b; sendError = null; generateError = null } } }
     }
 
+    /** Signed-in email, or null for a guest. */
+    var email by mutableStateOf(com.sdev.chatassistant.data.Account.email)
+    var accountMessage by mutableStateOf<String?>(null)
+
+    fun signInWithGoogle(activity: android.app.Activity) {
+        viewModelScope.launch {
+            val r = com.sdev.chatassistant.data.Account.signInWithGoogle(activity)
+            email = com.sdev.chatassistant.data.Account.email
+            accountMessage = when (r) {
+                is com.sdev.chatassistant.data.Account.Result.Linked -> "Signed in. Your credits and creations are saved to $email."
+                is com.sdev.chatassistant.data.Account.Result.Switched -> "Signed in to your existing account $email."
+                is com.sdev.chatassistant.data.Account.Result.Canceled -> null
+                is com.sdev.chatassistant.data.Account.Result.Failed -> r.message
+            }
+            if (r is com.sdev.chatassistant.data.Account.Result.Switched) accountChanged()
+        }
+    }
+
+    fun signOut() {
+        viewModelScope.launch {
+            runCatching { com.sdev.chatassistant.data.Account.signOut() }
+            email = null
+            accountMessage = null
+            accountChanged()
+        }
+    }
+
+    /** Another account is active: reload what belongs to it. */
+    private fun accountChanged() {
+        creations = emptyList()
+        balance = null
+        refreshBalance()
+        viewModelScope.launch { runCatching { Api.creations() }.onSuccess { creations = it } }
+        com.sdev.chatassistant.data.Billing.restore()
+    }
+
     fun template(id: String): VideoTemplate? = catalog?.templates?.firstOrNull { it.id == id }
 
     /** An assistant opens a chat and sends its instructions right away (as on iOS). */

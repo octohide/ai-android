@@ -70,6 +70,12 @@ fun CreationsScreen(vm: AppViewModel, open: (String) -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    if (vm.email == null) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                        Column {
+                            SaveAccountCard(vm, "Sign in with Google to keep your creations and credits if you reinstall or change phones.")
+                            vm.accountMessage?.let { Text(it, color = Accent, modifier = Modifier.padding(top = 6.dp)) }
+                        }
+                    }
                     items(items, key = { it.id }) { c -> CreationTile(c) { if (c.status == "done") open(c.id) } }
                 }
             }

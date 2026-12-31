@@ -16,6 +16,8 @@ android {
         // Codemagic sets BUILD_NUMBER; locally it stays 1.
         versionCode = (System.getenv("BUILD_NUMBER") ?: "1").toInt()
         versionName = "1.0.0"
+        // Firebase "Web client ID" (public): Google sign-in exchanges its token for a Firebase account.
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"613812645915-te8qmdd7ihc2ek5the3kbs20h09i6vmp.apps.googleusercontent.com\"")
         buildConfigField("String", "API_BASE", "\"https://europe-west1-nova-ai-2c830.cloudfunctions.net/ai\"")
     }
 
@@ -62,6 +64,9 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
 
     implementation("com.android.billingclient:billing-ktx:7.1.1")
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("io.coil-kt:coil-video:2.7.0")

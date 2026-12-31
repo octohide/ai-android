@@ -151,6 +151,9 @@ fun PaywallScreen(vm: AppViewModel, close: () -> Unit) {
                 }
             }
 
+            if (vm.email == null) SaveAccountCard(vm, "Sign in with Google so your purchases and credits are never lost.")
+            vm.accountMessage?.let { Text(it, color = Accent, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+
             message?.let { Text(it, color = Accent, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {

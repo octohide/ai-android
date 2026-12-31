@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -42,10 +43,14 @@ fun HomeScreen(
     openChat: (String) -> Unit,
     openCreate: (String) -> Unit,
     openTemplate: (String) -> Unit,
+    openProfile: () -> Unit = {},
 ) {
     val catalog = vm.catalog
     Scaffold(topBar = {
-        TopAppBar(title = { Text("AI Chat & Video", fontWeight = FontWeight.SemiBold) }, actions = { BalanceChip(vm.balance) })
+        TopAppBar(title = { Text("AI Chat & Video", fontWeight = FontWeight.SemiBold) }, actions = {
+            BalanceChip(vm.balance)
+            IconButton(onClick = openProfile) { Icon(androidx.compose.material.icons.Icons.Default.AccountCircle, "Account", tint = if (vm.email != null) Accent else MaterialTheme.colorScheme.onSurfaceVariant) }
+        })
     }) { pad ->
         if (catalog == null) {
             if (vm.catalogError != null) Box(Modifier.padding(pad)) { ErrorBox(vm.catalogError!!) { vm.loadCatalog() } }

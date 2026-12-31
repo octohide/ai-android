@@ -64,7 +64,8 @@ class MainActivity : ComponentActivity() {
                             HomeScreen(vm,
                                 openChat = { id -> nav.navigate("chat/$id") },
                                 openCreate = { kind -> vm.createKind = kind; go("create") },
-                                openTemplate = { id -> nav.navigate("template/$id") })
+                                openTemplate = { id -> nav.navigate("template/$id") },
+                                openProfile = { nav.navigate("profile") })
                         }
                         composable("template/{id}") { e ->
                             TemplateScreen(vm, e.arguments?.getString("id").orEmpty(), back = { nav.popBackStack() }) { go("creations") }
@@ -74,6 +75,7 @@ class MainActivity : ComponentActivity() {
                         composable("create") { CreateScreen(vm) { go("creations") } }
                         composable("creations") { CreationsScreen(vm) { id -> nav.navigate("viewer/$id") } }
                         composable("viewer/{id}") { e -> ViewerScreen(vm, e.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
+                        composable("profile") { ProfileScreen(vm) { nav.popBackStack() } }
                         composable("paywall") { PaywallScreen(vm) { nav.popBackStack() } }
                     }
                 }
