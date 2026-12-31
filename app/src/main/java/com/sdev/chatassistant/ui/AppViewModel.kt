@@ -15,6 +15,8 @@ import com.sdev.chatassistant.data.ChatMessage
 import com.sdev.chatassistant.data.ChatStore
 import com.sdev.chatassistant.data.Creation
 import com.sdev.chatassistant.data.InputImage
+import com.sdev.chatassistant.data.Agent
+import com.sdev.chatassistant.data.VideoTemplate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -36,9 +38,45 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var generateError by mutableStateOf<ApiError?>(null)
     private var poller: Job? = null
 
+    /** Which tab the Create screen opens on (the home quick actions set it). */
+    var createKind by mutableStateOf("video")
+    var agents by mutableStateOf<List<Agent>>(emptyList()); private set
+
     init {
         loadCatalog()
         refreshBalance()
+        viewModelScope.launch { runCatching { Api.agents() }.onSuccess { agents = it } }
+    }
+
+    fun template(id: String): VideoTemplate? = catalog?.templates?.firstOrNull { it.id == id }
+
+    /** An assistant opens a chat and sends its instructions right away (as on iOS). */
+    fun startAgentChat(agent: Agent): String? {
+        val modelId = defaultModelId() ?: return null
+        val id = newChat(modelId)
+        send(id, agent.prompt)
+        return id
+    }
+
+    fun runTemplate(t: VideoTemplate, images: List<InputImage>, text: String?, onStarted: () -> Unit) {
+        if (generating) return
+        generating = true
+        generateError = null
+        viewModelScope.launch {
+            try {
+                Api.template(t.id, images, text)
+                onStarted()
+                creations = Api.creations()
+                refreshBalance()
+                pollPending()
+            } catch (e: ApiError) {
+                generateError = e
+            } catch (e: Exception) {
+                generateError = ApiError("network", e.message ?: "Network error")
+            } finally {
+                generating = false
+            }
+        }
     }
 
     fun refreshBalance() {

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.*
 import androidx.compose.runtime.getValue
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
                 val nav = rememberNavController()
                 val route = nav.currentBackStackEntryAsState().value?.destination?.route
                 val tabs = listOf(
+                    Triple("home", "Home", Icons.Default.Home),
                     Triple("chats", "Chat", Icons.AutoMirrored.Filled.Chat),
                     Triple("create", "Create", Icons.Default.AutoAwesome),
                     Triple("creations", "My Creations", Icons.Default.PhotoLibrary),
@@ -50,7 +52,16 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }) { pad ->
-                    NavHost(nav, startDestination = "chats", modifier = Modifier.padding(bottom = pad.calculateBottomPadding())) {
+                    NavHost(nav, startDestination = "home", modifier = Modifier.padding(bottom = pad.calculateBottomPadding())) {
+                        composable("home") {
+                            HomeScreen(vm,
+                                openChat = { id -> nav.navigate("chat/$id") },
+                                openCreate = { kind -> vm.createKind = kind; go("create") },
+                                openTemplate = { id -> nav.navigate("template/$id") })
+                        }
+                        composable("template/{id}") { e ->
+                            TemplateScreen(vm, e.arguments?.getString("id").orEmpty(), back = { nav.popBackStack() }) { go("creations") }
+                        }
                         composable("chats") { ChatListScreen(vm) { id -> nav.navigate("chat/$id") } }
                         composable("chat/{id}") { e -> ChatScreen(vm, e.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
                         composable("create") { CreateScreen(vm) { go("creations") } }

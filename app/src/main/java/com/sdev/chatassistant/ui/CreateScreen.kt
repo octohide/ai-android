@@ -43,7 +43,7 @@ fun CreateScreen(vm: AppViewModel, onStarted: () -> Unit) {
     val catalog = vm.catalog
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var kind by rememberSaveable { mutableStateOf("video") }
+    val kind = vm.createKind
     val models = if (kind == "video") catalog?.videoModels.orEmpty() else catalog?.imageModels.orEmpty()
     var modelId by rememberSaveable(kind) { mutableStateOf<String?>(null) }
     val model = models.firstOrNull { it.id == modelId } ?: models.firstOrNull()
@@ -94,7 +94,7 @@ fun CreateScreen(vm: AppViewModel, onStarted: () -> Unit) {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 listOf("video" to "Video", "image" to "Image").forEachIndexed { i, (k, label) ->
                     SegmentedButton(
-                        selected = kind == k, onClick = { kind = k },
+                        selected = kind == k, onClick = { vm.createKind = k },
                         shape = SegmentedButtonDefaults.itemShape(i, 2),
                         colors = SegmentedButtonDefaults.colors(activeContainerColor = Accent, activeContentColor = MaterialTheme.colorScheme.onPrimary),
                     ) { Text(label) }

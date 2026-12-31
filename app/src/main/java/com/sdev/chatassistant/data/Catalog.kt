@@ -27,11 +27,33 @@ data class AIModel(
 
 data class Option(val id: String, val title: String)
 
+/** One photo slot of a template ("Your photo", "Product photo 2"…). */
+data class TemplateInput(val role: String, val label: String, val optional: Boolean)
+
+/** A short text the template asks for (e.g. what a talking photo should say). */
+data class TemplateText(val label: String, val placeholder: String, val default: String, val maxLength: Int)
+
+/** One-tap preset from the server: the prompt stays on the server, the app only sends photos and text. */
+data class VideoTemplate(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val emoji: String,
+    val badge: String?,
+    val modelId: String,
+    val duration: Int,
+    val credits: Int,
+    val coverVideoUrl: String?,
+    val inputs: List<TemplateInput>,
+    val text: TemplateText?,
+)
+
 data class Catalog(
     val models: List<AIModel>,
     val defaultChatModel: String?,
     val cameraMoves: List<Option>,
     val lighting: List<Option>,
+    val templates: List<VideoTemplate> = emptyList(),
 ) {
     val chatModels get() = models.filter { it.kind == "chat" }
     val imageModels get() = models.filter { it.kind == "image" }
@@ -66,7 +88,38 @@ data class Catalog(
                     cameraControl = m.optBoolean("camera_control", true),
                 )
             }
+            val japanese = java.util.Locale.getDefault().language == "ja"
+            val tArr = o.optJSONArray("templates")
+            val templates = (0 until (tArr?.length() ?: 0)).mapNotNull { i ->
+                val t = tArr!!.optJSONObject(i) ?: return@mapNotNull null
+                // Japanese texts from l10n.ja when the phone is in Japanese, like iOS.
+                val ja = if (japanese) t.optJSONObject("l10n")?.optJSONObject("ja") else null
+                fun tr(key: String, jaKey: String = key) = ja?.optString(jaKey)?.takeIf { it.isNotBlank() } ?: t.optString(key)
+                val inArr = t.optJSONArray("inputs")
+                val jaLabels = ja?.optJSONArray("input_labels")
+                val inputs = (0 until (inArr?.length() ?: 0)).map { j ->
+                    val x = inArr!!.getJSONObject(j)
+                    TemplateInput(x.optString("role"), jaLabels?.optString(j)?.takeIf { it.isNotBlank() } ?: x.optString("label"), x.optBoolean("optional"))
+                }
+                val ti = t.optJSONObject("text_input")
+                VideoTemplate(
+                    id = t.optString("id"), title = tr("title"), subtitle = tr("subtitle"), emoji = t.optString("emoji"),
+                    badge = t.optString("badge").takeIf { it.isNotBlank() && it != "null" },
+                    modelId = t.optString("model_id"), duration = t.optInt("duration"), credits = t.optInt("credits"),
+                    coverVideoUrl = t.optString("cover_video_url").takeIf { it.startsWith("http") },
+                    inputs = inputs,
+                    text = ti?.let {
+                        TemplateText(
+                            label = ja?.optString("text_label")?.takeIf { s -> s.isNotBlank() } ?: it.optString("label"),
+                            placeholder = ja?.optString("text_placeholder")?.takeIf { s -> s.isNotBlank() } ?: it.optString("placeholder"),
+                            default = ja?.optString("text_default")?.takeIf { s -> s.isNotBlank() } ?: it.optString("default"),
+                            maxLength = it.optInt("max_length", 120),
+                        )
+                    },
+                )
+            }
             return Catalog(
+                templates = templates,
                 models = list,
                 defaultChatModel = o.optString("default_chat_model").takeIf { it.isNotBlank() },
                 cameraMoves = o.optJSONArray("camera_moves").options(),
@@ -106,6 +159,9 @@ data class Creation(
         )
     }
 }
+
+/** A ready-made assistant from the database (ai_agents): its instructions open a new chat, like on iOS. */
+data class Agent(val title: String, val description: String, val iconUrl: String, val prompt: String)
 
 /** A photo the user picked, ready to send: role + "data:image/jpeg;base64,…". */
 data class InputImage(val role: String, val dataUrl: String)

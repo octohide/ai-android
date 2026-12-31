@@ -112,6 +112,26 @@ object Api {
         post("report", JSONObject().put("kind", "creation").put("id", c.id).put("reason", reason).put("model_id", c.modelId))
     }
 
+    /** Runs a one-tap template: the server holds the prompt, model and length. Returns the video job id. */
+    suspend fun template(id: String, images: List<InputImage>, text: String?): String {
+        val body = JSONObject().put("template_id", id).put("images", imagesJson(images))
+        if (!text.isNullOrBlank()) body.put("text", text)
+        return post("template", body).optString("job_id")
+    }
+
+    /** Assistants for "Meet Experts": public, read-only in the database rules. */
+    suspend fun agents(): List<Agent> = withContext(Dispatchers.IO) {
+        val req = Request.Builder().url("https://nova-ai-2c830-default-rtdb.europe-west1.firebasedatabase.app/ai_agents.json").build()
+        http.newCall(req).execute().use { res ->
+            val arr = runCatching { JSONArray(res.body?.string().orEmpty()) }.getOrNull() ?: return@use emptyList()
+            (0 until arr.length()).mapNotNull { i ->
+                val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                Agent(o.optString("title"), o.optString("description"), o.optString("icon_url"), o.optString("instruction_prompt"))
+                    .takeIf { it.title.isNotBlank() && it.prompt.isNotBlank() }
+            }
+        }
+    }
+
     /** Free prompt helper with a daily cap: turns a short idea into a detailed prompt. */
     suspend fun enhance(prompt: String, kind: String): String =
         post("enhance", JSONObject().put("prompt", prompt).put("kind", kind).put("lang", Locale.getDefault().toLanguageTag())).optString("prompt")
