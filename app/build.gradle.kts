@@ -32,9 +32,20 @@ android {
         }
     }
 
+    // Release (Google Play) builds are signed with the upload key from Codemagic's
+    // "ai_android_upload" keystore (CM_KEYSTORE_* variables). Google re-signs them with the app key.
+    val cmKeystore = System.getenv("CM_KEYSTORE_PATH")
+    if (cmKeystore != null) signingConfigs.create("upload") {
+        storeFile = file(cmKeystore)
+        storePassword = System.getenv("CM_KEYSTORE_PASSWORD")
+        keyAlias = System.getenv("CM_KEY_ALIAS")
+        keyPassword = System.getenv("CM_KEY_PASSWORD")
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = true
+            if (cmKeystore != null) signingConfig = signingConfigs.getByName("upload")
+            isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

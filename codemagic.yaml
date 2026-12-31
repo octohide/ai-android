@@ -20,3 +20,23 @@ workflows:
         script: ./gradlew assembleDebug --no-daemon
     artifacts:
       - app/build/outputs/apk/**/*.apk
+
+  ai-chat-android-release:
+    name: AI Chat Android (Google Play AAB)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      java: 17
+      android_signing:
+        - ai_android_upload
+    triggering:
+      events: []
+    scripts:
+      - name: Check Firebase config
+        script: test -f app/google-services.json
+      - name: Gradle wrapper
+        script: gradle wrapper --gradle-version 8.9 --distribution-type bin
+      - name: Build AAB
+        script: ./gradlew bundleRelease --no-daemon
+    artifacts:
+      - app/build/outputs/bundle/**/*.aab
