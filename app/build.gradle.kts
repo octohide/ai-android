@@ -19,6 +19,17 @@ android {
         buildConfigField("String", "API_BASE", "\"https://europe-west1-nova-ai-2c830.cloudfunctions.net/ai\"")
     }
 
+    // One fixed debug key (committed on purpose, it is not a release key), so every
+    // Codemagic test build installs over the previous one instead of needing an uninstall.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
