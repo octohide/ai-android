@@ -12,7 +12,10 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.*
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import com.sdev.chatassistant.data.Billing
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -26,6 +29,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Billing.start(this)
         setContent {
             AIChatTheme {
                 val vm: AppViewModel = viewModel()
@@ -42,6 +46,9 @@ class MainActivity : ComponentActivity() {
                     launchSingleTop = true
                     restoreState = true
                 }
+                // Loads prices and sends any unfinished Google Play purchase to the server on start.
+                LaunchedEffect(vm.catalog) { vm.catalog?.let { Billing.load(it.subscriptionIds, it.creditPacks.keys) } }
+                CompositionLocalProvider(LocalOpenPaywall provides { nav.navigate("paywall") { launchSingleTop = true } }) {
                 Scaffold(contentWindowInsets = WindowInsets(0), bottomBar = {
                     if (tabs.any { it.first == route }) NavigationBar {
                         tabs.forEach { (r, label, icon) ->
@@ -67,7 +74,9 @@ class MainActivity : ComponentActivity() {
                         composable("create") { CreateScreen(vm) { go("creations") } }
                         composable("creations") { CreationsScreen(vm) { id -> nav.navigate("viewer/$id") } }
                         composable("viewer/{id}") { e -> ViewerScreen(vm, e.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
+                        composable("paywall") { PaywallScreen(vm) { nav.popBackStack() } }
                     }
+                }
                 }
             }
         }

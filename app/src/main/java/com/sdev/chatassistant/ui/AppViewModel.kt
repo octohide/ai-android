@@ -46,6 +46,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         loadCatalog()
         refreshBalance()
         viewModelScope.launch { runCatching { Api.agents() }.onSuccess { agents = it } }
+        // A purchase the server accepted updates the balance chip everywhere.
+        viewModelScope.launch { com.sdev.chatassistant.data.Billing.balance.collect { b -> if (b != null) { balance = b; sendError = null; generateError = null } } }
     }
 
     fun template(id: String): VideoTemplate? = catalog?.templates?.firstOrNull { it.id == id }

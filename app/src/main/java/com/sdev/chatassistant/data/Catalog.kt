@@ -54,6 +54,12 @@ data class Catalog(
     val cameraMoves: List<Option>,
     val lighting: List<Option>,
     val templates: List<VideoTemplate> = emptyList(),
+    /** Google Play subscriptions shown on the paywall, best first. */
+    val subscriptionIds: List<String> = emptyList(),
+    /** What each subscription gives: product id -> credits per refill period. */
+    val planCredits: Map<String, Int> = emptyMap(),
+    /** One-time credit packs: product id -> credits. */
+    val creditPacks: Map<String, Int> = emptyMap(),
 ) {
     val chatModels get() = models.filter { it.kind == "chat" }
     val imageModels get() = models.filter { it.kind == "image" }
@@ -118,7 +124,17 @@ data class Catalog(
                     },
                 )
             }
+            val billing = o.optJSONObject("billing")
+            val plansObj = billing?.optJSONObject("plans")
+            val packsObj = billing?.optJSONObject("credit_packs")
+            val planCredits = plansObj?.keys()?.asSequence()?.associateWith { plansObj.optJSONObject(it)?.optInt("credits") ?: 0 } ?: emptyMap()
+            val creditPacks = packsObj?.keys()?.asSequence()?.associateWith { packsObj.optInt(it) }?.toList()?.sortedBy { it.second }?.toMap() ?: emptyMap()
             return Catalog(
+                subscriptionIds = billing?.optJSONArray("google_paywall_products").strings().ifEmpty {
+                    listOf("ai_chat_annually_5999", "ai_chat_semiannual_6999", "ai_chat_quarterly_4499", "ai_chat_monthly_1999", "ai_chat_weekly_899")
+                },
+                planCredits = planCredits,
+                creditPacks = creditPacks,
                 templates = templates,
                 models = list,
                 defaultChatModel = o.optString("default_chat_model").takeIf { it.isNotBlank() },

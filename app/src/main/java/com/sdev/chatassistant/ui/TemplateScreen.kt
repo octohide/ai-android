@@ -94,10 +94,7 @@ fun TemplateScreen(vm: AppViewModel, id: String, back: () -> Unit, onStarted: ()
             }
 
             vm.generateError?.let { err ->
-                Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp)) {
-                    Text(if (err.needsPayment) "${err.message}\nBuying credits on Android is coming soon." else (err.message ?: "Error"),
-                        Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
-                }
+                PayError(err)
             }
 
             Button(

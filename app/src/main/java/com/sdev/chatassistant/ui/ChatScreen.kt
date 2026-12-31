@@ -76,12 +76,7 @@ fun ChatScreen(vm: AppViewModel, chatId: String, back: () -> Unit) {
             items(items) { Bubble(it) }
             vm.sendError?.let { err ->
                 item {
-                    Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp)) {
-                        Text(
-                            if (err.needsPayment) "${err.message}\nPremium plans are coming to Android soon." else (err.message ?: "Error"),
-                            Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer,
-                        )
-                    }
+                    PayError(err)
                 }
             }
         }

@@ -161,12 +161,7 @@ fun CreateScreen(vm: AppViewModel, onStarted: () -> Unit) {
             }
 
             vm.generateError?.let { err ->
-                Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp)) {
-                    Text(
-                        if (err.needsPayment) "${err.message}\nBuying credits on Android is coming soon." else (err.message ?: "Error"),
-                        Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
+                PayError(err)
             }
 
             val price = model?.price(if (kind == "video") duration else null) ?: 0
@@ -279,13 +274,17 @@ fun BalanceChip(balance: Int?) {
     ) {
         Text("⚡$balance", Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = Accent, fontWeight = FontWeight.SemiBold)
     }
+    val openPaywall = LocalOpenPaywall.current
     if (info) AlertDialog(
         onDismissRequest = { info = false },
         title = { Text("Credits: $balance") },
-        text = { Text("Your account ID:\n$uid") },
-        confirmButton = {
-            TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(uid)); info = false }) { Text("Copy ID") }
+        text = {
+            Column {
+                Text("Your account ID:\n$uid")
+                TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(uid)) }, contentPadding = PaddingValues(0.dp)) { Text("Copy ID") }
+            }
         },
+        confirmButton = { Button(onClick = { info = false; openPaywall() }, colors = ButtonDefaults.buttonColors(containerColor = Accent)) { Text("Get credits") } },
         dismissButton = { TextButton(onClick = { info = false }) { Text("Close") } },
     )
 }

@@ -74,6 +74,16 @@ object Api {
 
     suspend fun balance(): Int = get("balance").optInt("credits")
 
+    /** Server checks a Google Play credit pack and adds the credits. Returns the new balance. */
+    suspend fun googlePurchase(productId: String, token: String): Int =
+        post("google/purchase", JSONObject().put("product_id", productId).put("purchase_token", token))
+            .optJSONObject("balance")?.optInt("credits") ?: balance()
+
+    /** Server checks a Google Play subscription and turns the plan on. Returns the new balance. */
+    suspend fun googleSubscription(token: String): Int =
+        post("google/subscription", JSONObject().put("purchase_token", token))
+            .optJSONObject("balance")?.optInt("credits") ?: balance()
+
     private fun imagesJson(images: List<InputImage>) = JSONArray().apply {
         images.forEach { put(JSONObject().put("role", it.role).put("data", it.dataUrl)) }
     }
