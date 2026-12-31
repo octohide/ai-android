@@ -4,14 +4,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material3.*
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.sdev.chatassistant.ui.AIChatTheme
-import com.sdev.chatassistant.ui.AppViewModel
-import com.sdev.chatassistant.ui.ChatListScreen
-import com.sdev.chatassistant.ui.ChatScreen
+import com.sdev.chatassistant.ui.*
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,10 +29,33 @@ class MainActivity : ComponentActivity() {
             AIChatTheme {
                 val vm: AppViewModel = viewModel()
                 val nav = rememberNavController()
-                NavHost(nav, startDestination = "chats") {
-                    composable("chats") { ChatListScreen(vm) { id -> nav.navigate("chat/$id") } }
-                    composable("chat/{id}") { entry ->
-                        ChatScreen(vm, entry.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
+                val route = nav.currentBackStackEntryAsState().value?.destination?.route
+                val tabs = listOf(
+                    Triple("chats", "Chat", Icons.AutoMirrored.Filled.Chat),
+                    Triple("create", "Create", Icons.Default.AutoAwesome),
+                    Triple("creations", "My Creations", Icons.Default.PhotoLibrary),
+                )
+                fun go(r: String) = nav.navigate(r) {
+                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+                Scaffold(contentWindowInsets = WindowInsets(0), bottomBar = {
+                    if (tabs.any { it.first == route }) NavigationBar {
+                        tabs.forEach { (r, label, icon) ->
+                            NavigationBarItem(
+                                selected = route == r, onClick = { go(r) }, icon = { Icon(icon, null) }, label = { Text(label) },
+                                colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.onPrimary, indicatorColor = Accent),
+                            )
+                        }
+                    }
+                }) { pad ->
+                    NavHost(nav, startDestination = "chats", modifier = Modifier.padding(bottom = pad.calculateBottomPadding())) {
+                        composable("chats") { ChatListScreen(vm) { id -> nav.navigate("chat/$id") } }
+                        composable("chat/{id}") { e -> ChatScreen(vm, e.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
+                        composable("create") { CreateScreen(vm) { go("creations") } }
+                        composable("creations") { CreationsScreen(vm) { id -> nav.navigate("viewer/$id") } }
+                        composable("viewer/{id}") { e -> ViewerScreen(vm, e.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
                     }
                 }
             }

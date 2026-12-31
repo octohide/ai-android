@@ -13,6 +13,11 @@ import com.sdev.chatassistant.data.Catalog
 import com.sdev.chatassistant.data.Chat
 import com.sdev.chatassistant.data.ChatMessage
 import com.sdev.chatassistant.data.ChatStore
+import com.sdev.chatassistant.data.Creation
+import com.sdev.chatassistant.data.InputImage
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -24,7 +29,88 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var sending by mutableStateOf(false); private set
     var sendError by mutableStateOf<ApiError?>(null)
 
-    init { loadCatalog() }
+    var balance by mutableStateOf<Int?>(null); private set
+    var creations by mutableStateOf<List<Creation>>(emptyList()); private set
+    var creationsLoading by mutableStateOf(false); private set
+    var generating by mutableStateOf(false); private set
+    var generateError by mutableStateOf<ApiError?>(null)
+    private var poller: Job? = null
+
+    init {
+        loadCatalog()
+        refreshBalance()
+    }
+
+    fun refreshBalance() {
+        viewModelScope.launch { runCatching { Api.balance() }.onSuccess { balance = it } }
+    }
+
+    fun loadCreations() {
+        creationsLoading = true
+        viewModelScope.launch {
+            runCatching { Api.creations() }.onSuccess { creations = it }
+            creationsLoading = false
+            pollPending()
+        }
+    }
+
+    /** Videos take 1–3 minutes: ask the server every 6 s while any is pending (it checks the provider). */
+    private fun pollPending() {
+        if (poller?.isActive == true) return
+        poller = viewModelScope.launch {
+            while (isActive) {
+                val pending = creations.filter { it.status == "pending" && it.isVideo }
+                if (pending.isEmpty()) break
+                delay(6000)
+                var changed = false
+                for (c in pending) {
+                    val status = runCatching { Api.videoStatus(c.id) }.getOrNull() ?: continue
+                    if (status != "pending") changed = true
+                }
+                if (changed) {
+                    runCatching { Api.creations() }.onSuccess { creations = it }
+                    refreshBalance()
+                }
+            }
+        }
+    }
+
+    fun creation(id: String) = creations.firstOrNull { it.id == id }
+
+    /** Starts an image (ready in seconds) or a video (1–3 min). onStarted runs when the server accepted it. */
+    fun generate(
+        model: AIModel, prompt: String, images: List<InputImage>,
+        duration: Int?, aspect: String?, camera: String?, light: String?, onStarted: () -> Unit,
+    ) {
+        if (generating) return
+        generating = true
+        generateError = null
+        viewModelScope.launch {
+            try {
+                if (model.kind == "video") Api.startVideo(model.id, prompt, duration, aspect, camera, light, images)
+                else Api.image(model.id, prompt, images)
+                onStarted()
+                creations = Api.creations()
+                refreshBalance()
+                pollPending()
+            } catch (e: ApiError) {
+                generateError = e
+            } catch (e: Exception) {
+                generateError = ApiError("network", e.message ?: "Network error")
+            } finally {
+                generating = false
+            }
+        }
+    }
+
+    suspend fun enhance(prompt: String, kind: String): String? = runCatching { Api.enhance(prompt, kind) }.getOrNull()
+
+    fun deleteCreation(id: String) {
+        creations = creations.filterNot { it.id == id }
+        viewModelScope.launch { runCatching { Api.deleteCreation(id) } }
+    }
+
+    suspend fun report(c: Creation, reason: String): Boolean = runCatching { Api.report(c, reason) }.isSuccess
 
     fun loadCatalog() {
         catalogError = null

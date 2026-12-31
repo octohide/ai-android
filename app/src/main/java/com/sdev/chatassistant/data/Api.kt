@@ -72,5 +72,47 @@ object Api {
         return post("chat", body).optString("text")
     }
 
-    suspend fun balance(): JSONObject = get("balance")
+    suspend fun balance(): Int = get("balance").optInt("credits")
+
+    private fun imagesJson(images: List<InputImage>) = JSONArray().apply {
+        images.forEach { put(JSONObject().put("role", it.role).put("data", it.dataUrl)) }
+    }
+
+    /** Images are made right away: returns the finished creation's id and url. */
+    suspend fun image(modelId: String, prompt: String, images: List<InputImage>): String {
+        val body = JSONObject().put("model_id", modelId).put("prompt", prompt)
+        if (images.isNotEmpty()) body.put("images", imagesJson(images))
+        return post("image", body).optString("id")
+    }
+
+    /** Starts a video; it is ready in 1–3 minutes. Returns the job id (= creation id). */
+    suspend fun startVideo(
+        modelId: String, prompt: String, duration: Int?, aspect: String?, camera: String?, light: String?, images: List<InputImage>,
+    ): String {
+        val body = JSONObject().put("model_id", modelId).put("prompt", prompt)
+        duration?.let { body.put("duration", it) }
+        aspect?.let { body.put("aspect", it) }
+        camera?.let { body.put("camera", it) }
+        light?.takeIf { it != "auto" }?.let { body.put("light", it) }
+        if (images.isNotEmpty()) body.put("images", imagesJson(images))
+        return post("video", body).optString("job_id")
+    }
+
+    /** Asks the server to check the provider; it also updates the creation. */
+    suspend fun videoStatus(jobId: String): String = get("video?job_id=$jobId").optString("status")
+
+    suspend fun creations(): List<Creation> {
+        val arr = get("creations").optJSONArray("items") ?: return emptyList()
+        return (0 until arr.length()).map { Creation.parse(arr.getJSONObject(it)) }
+    }
+
+    suspend fun deleteCreation(id: String) { post("creations/delete", JSONObject().put("id", id)) }
+
+    suspend fun report(c: Creation, reason: String) {
+        post("report", JSONObject().put("kind", "creation").put("id", c.id).put("reason", reason).put("model_id", c.modelId))
+    }
+
+    /** Free prompt helper with a daily cap: turns a short idea into a detailed prompt. */
+    suspend fun enhance(prompt: String, kind: String): String =
+        post("enhance", JSONObject().put("prompt", prompt).put("kind", kind).put("lang", Locale.getDefault().toLanguageTag())).optString("prompt")
 }
