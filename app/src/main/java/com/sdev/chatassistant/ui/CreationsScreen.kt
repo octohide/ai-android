@@ -86,7 +86,7 @@ private fun CreationTile(c: Creation, onClick: () -> Unit) {
         when (c.status) {
             "done" -> {
                 val request = ImageRequest.Builder(context).data(c.url).apply {
-                    if (c.isVideo) { decoderFactory(VideoFrameDecoder.Factory()); videoFrameMillis(1000) }
+                    if (c.isVideo) { decoderFactory(VideoFrameDecoder.Factory()); videoFrameMillis(1000L) }
                 }.crossfade(true).build()
                 AsyncImage(request, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 if (c.isVideo) Icon(Icons.Default.PlayCircle, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.align(Alignment.Center).size(48.dp))
