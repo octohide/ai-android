@@ -265,10 +265,27 @@ private fun PhotoSlot(label: String, uri: Uri?, onPick: () -> Unit, onRemove: ()
     }
 }
 
+/** Credits left. Tap it to see your account ID (support uses it to add credits or check purchases). */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BalanceChip(balance: Int?) {
     if (balance == null) return
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(end = 12.dp)) {
+    var info by remember { mutableStateOf(false) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val uid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+    Surface(
+        onClick = { info = true },
+        shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(end = 12.dp),
+    ) {
         Text("⚡$balance", Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = Accent, fontWeight = FontWeight.SemiBold)
     }
+    if (info) AlertDialog(
+        onDismissRequest = { info = false },
+        title = { Text("Credits: $balance") },
+        text = { Text("Your account ID:\n$uid") },
+        confirmButton = {
+            TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(uid)); info = false }) { Text("Copy ID") }
+        },
+        dismissButton = { TextButton(onClick = { info = false }) { Text("Close") } },
+    )
 }
