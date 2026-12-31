@@ -1,0 +1,22 @@
+workflows:
+  ai-chat-android:
+    name: AI Chat Android (APK)
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      java: 17
+    triggering:
+      events: []
+    scripts:
+      - name: Check Firebase config
+        script: |
+          if [ ! -f app/google-services.json ]; then
+            echo "app/google-services.json is missing: add the Android app in Firebase (nova-ai-2c830) and commit the file."
+            exit 1
+          fi
+      - name: Gradle wrapper
+        script: gradle wrapper --gradle-version 8.9 --distribution-type bin
+      - name: Build APK
+        script: ./gradlew assembleDebug --no-daemon
+    artifacts:
+      - app/build/outputs/apk/**/*.apk

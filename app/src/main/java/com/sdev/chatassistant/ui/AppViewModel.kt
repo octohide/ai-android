@@ -1,0 +1,88 @@
+package com.sdev.chatassistant.ui
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.sdev.chatassistant.data.AIModel
+import com.sdev.chatassistant.data.Api
+import com.sdev.chatassistant.data.ApiError
+import com.sdev.chatassistant.data.Catalog
+import com.sdev.chatassistant.data.Chat
+import com.sdev.chatassistant.data.ChatMessage
+import com.sdev.chatassistant.data.ChatStore
+import kotlinx.coroutines.launch
+
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    private val store = ChatStore(app)
+
+    var catalog by mutableStateOf<Catalog?>(null); private set
+    var catalogError by mutableStateOf<String?>(null); private set
+    var chats by mutableStateOf(store.load()); private set
+    var sending by mutableStateOf(false); private set
+    var sendError by mutableStateOf<ApiError?>(null)
+
+    init { loadCatalog() }
+
+    fun loadCatalog() {
+        catalogError = null
+        viewModelScope.launch {
+            runCatching { Api.catalog() }
+                .onSuccess { catalog = it }
+                .onFailure { catalogError = it.message ?: "Network error" }
+        }
+    }
+
+    fun model(id: String?): AIModel? = catalog?.models?.firstOrNull { it.id == id }
+
+    fun defaultModelId(): String? {
+        val c = catalog ?: return null
+        return c.defaultChatModel?.takeIf { id -> c.chatModels.any { it.id == id } } ?: c.chatModels.firstOrNull()?.id
+    }
+
+    fun chat(id: String): Chat? = chats.firstOrNull { it.id == id }
+
+    fun newChat(modelId: String): String {
+        val chat = Chat(modelId = modelId)
+        update(chat)
+        return chat.id
+    }
+
+    fun setModel(chatId: String, modelId: String) {
+        chat(chatId)?.let { update(it.copy(modelId = modelId)) }
+    }
+
+    fun delete(chatId: String) {
+        chats = chats.filterNot { it.id == chatId }
+        store.save(chats)
+    }
+
+    fun send(chatId: String, text: String) {
+        val chat = chat(chatId) ?: return
+        val trimmed = text.trim()
+        if (trimmed.isEmpty() || sending) return
+        val withUser = chat.copy(messages = chat.messages + ChatMessage("user", trimmed), updatedAt = System.currentTimeMillis())
+        update(withUser)
+        sending = true
+        sendError = null
+        viewModelScope.launch {
+            try {
+                val reply = Api.chat(withUser.modelId, withUser.messages)
+                update(withUser.copy(messages = withUser.messages + ChatMessage("assistant", reply), updatedAt = System.currentTimeMillis()))
+            } catch (e: ApiError) {
+                sendError = e
+            } catch (e: Exception) {
+                sendError = ApiError("network", e.message ?: "Network error")
+            } finally {
+                sending = false
+            }
+        }
+    }
+
+    private fun update(chat: Chat) {
+        chats = (listOf(chat) + chats.filterNot { it.id == chat.id }).sortedByDescending { it.updatedAt }
+        store.save(chats.filter { it.messages.isNotEmpty() })
+    }
+}

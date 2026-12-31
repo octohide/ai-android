@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Robot head, like the iOS icon -->
+    <path android:fillColor="#FF10B981" android:pathData="M30,40h48a8,8 0 0 1 8,8v18a8,8 0 0 1 -8,8h-48a8,8 0 0 1 -8,-8v-18a8,8 0 0 1 8,-8z"/>
+    <path android:fillColor="#FF0B0F0E" android:pathData="M42,52a5,5 0 1 1 0,10a5,5 0 1 1 0,-10zM66,52a5,5 0 1 1 0,10a5,5 0 1 1 0,-10z"/>
+    <path android:fillColor="#FF10B981" android:pathData="M52,30h4v10h-4z"/>
+</vector>
