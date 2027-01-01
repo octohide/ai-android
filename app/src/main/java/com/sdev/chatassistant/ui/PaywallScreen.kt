@@ -109,8 +109,15 @@ fun PaywallScreen(vm: AppViewModel, close: () -> Unit) {
                 ) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(planTitle(s.period), fontWeight = FontWeight.SemiBold)
-                            val sub = listOfNotNull(s.trialText, credits?.let { "⚡$it credits" }).joinToString(" · ")
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(planTitle(s.period), fontWeight = FontWeight.SemiBold)
+                                if (s.period == "P1Y") {
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("BEST VALUE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.Black,
+                                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Accent).padding(horizontal = 6.dp, vertical = 2.dp))
+                                }
+                            }
+                            val sub = listOfNotNull(s.trialText, credits?.let { "⚡$it credits / " + if (s.period == "P1W") "week" else "month" }).joinToString(" · ")
                             if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text("${s.price} / ${periodName(s.period)}", fontWeight = FontWeight.SemiBold)
