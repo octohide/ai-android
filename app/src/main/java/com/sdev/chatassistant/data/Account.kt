@@ -5,6 +5,9 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
@@ -31,9 +34,20 @@ object Account {
 
     suspend fun signInWithGoogle(activity: Activity): Result {
         return try {
-            val option = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID).build()
-            val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
-            val cred = CredentialManager.create(activity).getCredential(activity, request).credential
+            val cm = CredentialManager.create(activity)
+            // 1) The usual Google account picker (bottom sheet) with every account on the phone.
+            // 2) If that finds nothing, the full "Sign in with Google" screen.
+            val cred = try {
+                val idOption = GetGoogleIdOption.Builder()
+                    .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+                    .setFilterByAuthorizedAccounts(false)
+                    .setAutoSelectEnabled(false)
+                    .build()
+                cm.getCredential(activity, GetCredentialRequest.Builder().addCredentialOption(idOption).build()).credential
+            } catch (e: NoCredentialException) {
+                val option = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID).build()
+                cm.getCredential(activity, GetCredentialRequest.Builder().addCredentialOption(option).build()).credential
+            }
             if (cred !is CustomCredential || cred.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 return Result.Failed("Unexpected sign-in response")
             }
@@ -50,7 +64,13 @@ object Account {
                 auth.signInWithCredential(firebaseCred).await(); Result.Switched
             }
         } catch (e: GetCredentialCancellationException) {
-            Result.Canceled
+            // A real "user closed the sheet" has no useful message; a setup problem (wrong SHA-1,
+            // wrong client ID) also arrives as a cancellation, with a code in the message.
+            val msg = e.errorMessage?.toString().orEmpty()
+            if (msg.isBlank() || msg.contains("cancel", ignoreCase = true) && !msg.contains("[")) Result.Canceled
+            else Result.Failed("Google sign-in: $msg")
+        } catch (e: GetCredentialException) {
+            Result.Failed("Google sign-in: ${e.type}: ${e.errorMessage ?: e.message}")
         } catch (e: Exception) {
             Result.Failed(e.message ?: "Sign-in failed")
         }

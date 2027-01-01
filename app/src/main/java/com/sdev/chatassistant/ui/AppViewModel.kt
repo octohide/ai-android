@@ -61,7 +61,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             accountMessage = when (r) {
                 is com.sdev.chatassistant.data.Account.Result.Linked -> "Signed in. Your credits and creations are saved to $email."
                 is com.sdev.chatassistant.data.Account.Result.Switched -> "Signed in to your existing account $email."
-                is com.sdev.chatassistant.data.Account.Result.Canceled -> null
+                is com.sdev.chatassistant.data.Account.Result.Canceled -> "Sign-in canceled"
                 is com.sdev.chatassistant.data.Account.Result.Failed -> r.message
             }
             if (r is com.sdev.chatassistant.data.Account.Result.Switched) accountChanged()
