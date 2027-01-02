@@ -79,7 +79,7 @@ fun CreateScreen(vm: AppViewModel, onStarted: () -> Unit) {
 
     Scaffold(topBar = {
         CenterAlignedTopAppBar(
-            title = { Text("Create", fontWeight = FontWeight.SemiBold) },
+            title = { Text(loc("Create"), fontWeight = FontWeight.SemiBold) },
             actions = { BalanceChip(vm.balance) },
         )
     }) { pad ->
@@ -92,7 +92,7 @@ fun CreateScreen(vm: AppViewModel, onStarted: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                listOf("video" to "Video", "image" to "Image").forEachIndexed { i, (k, label) ->
+                listOf("video" to loc("Video"), "image" to loc("Image")).forEachIndexed { i, (k, label) ->
                     SegmentedButton(
                         selected = kind == k, onClick = { vm.createKind = k },
                         shape = SegmentedButtonDefaults.itemShape(i, 2),
@@ -101,17 +101,17 @@ fun CreateScreen(vm: AppViewModel, onStarted: () -> Unit) {
                 }
             }
 
-            Section("Model")
+            Section(loc("Model"))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(models, key = { it.id }) { m -> ModelCard(m, m.id == model?.id) { modelId = m.id } }
             }
             val description = model?.description.orEmpty()
             if (description.isNotBlank()) Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 
-            Section("Describe it")
+            Section(loc("Describe it"))
             OutlinedTextField(
                 value = prompt, onValueChange = { prompt = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
-                placeholder = { Text(if (kind == "video") "A golden retriever surfing a wave at sunset, cinematic" else "A cozy winter cabin in the mountains at dusk") },
+                placeholder = { Text(if (kind == "video") loc("A golden retriever surfing a wave at sunset, cinematic") else loc("A cozy winter cabin in the mountains at dusk")) },
                 shape = RoundedCornerShape(14.dp),
             )
             TextButton(
@@ -122,40 +122,40 @@ fun CreateScreen(vm: AppViewModel, onStarted: () -> Unit) {
                 enabled = prompt.isNotBlank() && !enhancing,
             ) {
                 Icon(Icons.Default.AutoAwesome, null, tint = Accent); Spacer(Modifier.width(6.dp))
-                Text(if (enhancing) "Improving…" else "Improve prompt", color = Accent)
+                Text(if (enhancing) loc("Improving…") else loc("Improve prompt"), color = Accent)
             }
 
             val inputs = model?.inputs.orEmpty()
             if (inputs.isNotEmpty()) {
-                Section("Photos (optional)")
+                Section(loc("Photos (optional)"))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if ("first_frame" in inputs) PhotoSlot("Start frame", first, { pick("first_frame") }) { first = null; last = null }
-                    if ("last_frame" in inputs && first != null) PhotoSlot("End frame", last, { pick("last_frame") }) { last = null }
+                    if ("first_frame" in inputs) PhotoSlot(loc("Start frame"), first, { pick("first_frame") }) { first = null; last = null }
+                    if ("last_frame" in inputs && first != null) PhotoSlot(loc("End frame"), last, { pick("last_frame") }) { last = null }
                     if ("reference" in inputs) {
-                        refs.forEachIndexed { i, uri -> PhotoSlot("Reference ${i + 1}", uri, {}) { refs = refs.filterIndexed { j, _ -> j != i } } }
-                        if (refs.size < (model?.maxReferenceImages ?: 0)) PhotoSlot(if (kind == "image") "Your photo" else "Reference", null, { pick("reference") }) {}
+                        refs.forEachIndexed { i, uri -> PhotoSlot(loc("Reference") + " ${i + 1}", uri, {}) { refs = refs.filterIndexed { j, _ -> j != i } } }
+                        if (refs.size < (model?.maxReferenceImages ?: 0)) PhotoSlot(if (kind == "image") loc("Your photo") else loc("Reference"), null, { pick("reference") }) {}
                     }
                 }
                 if ("reference" in inputs && "first_frame" in inputs) {
-                    Text("Use a start frame or reference photos, not both.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(loc("Use a start frame or reference photos, not both."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
             if (kind == "video" && model != null) {
                 if (model.durations.size > 1) {
-                    Section("Length")
+                    Section(loc("Length"))
                     ChoiceRow(model.durations.map { Option(it.toString(), "$it s") }, duration?.toString()) { duration = it.toInt() }
                 }
                 if (model.aspectRatios.size > 1) {
-                    Section("Format")
+                    Section(loc("Format"))
                     ChoiceRow(model.aspectRatios.map { Option(it, it) }, aspect) { aspect = it }
                 }
                 if (model.cameraControl && catalog.cameraMoves.isNotEmpty()) {
-                    Section("Camera")
+                    Section(loc("Camera"))
                     ChoiceRow(catalog.cameraMoves, camera) { camera = it }
                 }
                 if (catalog.lighting.isNotEmpty()) {
-                    Section("Light")
+                    Section(loc("Light"))
                     ChoiceRow(catalog.lighting, light) { light = it }
                 }
             }
@@ -187,7 +187,7 @@ fun CreateScreen(vm: AppViewModel, onStarted: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = Accent),
             ) {
                 if (vm.generating) CircularProgressIndicator(Modifier.size(22.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
-                else Text(if (model?.isFree == true) "Create · Free" else "Create · ⚡$price", fontWeight = FontWeight.SemiBold)
+                else Text(if (model?.isFree == true) loc("Create") + " · " + loc("Free") else loc("Create") + " · ⚡$price", fontWeight = FontWeight.SemiBold)
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -214,8 +214,8 @@ private fun ModelCard(m: AIModel, selected: Boolean, onClick: () -> Unit) {
             }
             Text(
                 when {
-                    m.isFree -> "Free"
-                    m.creditsPerSecond > 0 -> "⚡${m.creditsPerSecond}/sec"
+                    m.isFree -> loc("Free")
+                    m.creditsPerSecond > 0 -> "⚡${m.creditsPerSecond}/" + loc("sec")
                     else -> "⚡${m.credits}"
                 },
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -230,7 +230,7 @@ private fun ChoiceRow(options: List<Option>, selected: String?, onPick: (String)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { o ->
             FilterChip(
-                selected = o.id == selected, onClick = { onPick(o.id) }, label = { Text(o.title) },
+                selected = o.id == selected, onClick = { onPick(o.id) }, label = { Text(loc(o.title)) },
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Accent, selectedLabelColor = MaterialTheme.colorScheme.onPrimary),
             )
         }
@@ -251,7 +251,7 @@ private fun PhotoSlot(label: String, uri: Uri?, onPick: () -> Unit, onRemove: ()
             else {
                 AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 IconButton(onClick = onRemove, modifier = Modifier.align(Alignment.TopEnd).size(28.dp)) {
-                    Icon(Icons.Default.Close, "Remove", tint = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Default.Close, loc("Remove"), tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
@@ -277,14 +277,14 @@ fun BalanceChip(balance: Int?) {
     val openPaywall = LocalOpenPaywall.current
     if (info) AlertDialog(
         onDismissRequest = { info = false },
-        title = { Text("Credits: $balance") },
+        title = { Text(loc("Credits:") + " $balance") },
         text = {
             Column {
-                Text("Your account ID:\n$uid")
-                TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(uid)) }, contentPadding = PaddingValues(0.dp)) { Text("Copy ID") }
+                Text(loc("Your account ID:") + "\n$uid")
+                TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(uid)) }, contentPadding = PaddingValues(0.dp)) { Text(loc("Copy ID")) }
             }
         },
-        confirmButton = { Button(onClick = { info = false; openPaywall() }, colors = ButtonDefaults.buttonColors(containerColor = Accent)) { Text("Get credits") } },
-        dismissButton = { TextButton(onClick = { info = false }) { Text("Close") } },
+        confirmButton = { Button(onClick = { info = false; openPaywall() }, colors = ButtonDefaults.buttonColors(containerColor = Accent)) { Text(loc("Get credits")) } },
+        dismissButton = { TextButton(onClick = { info = false }) { Text(loc("Close")) } },
     )
 }

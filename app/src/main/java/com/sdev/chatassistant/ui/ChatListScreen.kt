@@ -22,13 +22,13 @@ import androidx.compose.ui.unit.dp
 fun ChatListScreen(vm: AppViewModel, open: (String) -> Unit) {
     val chats = vm.chats.filter { it.messages.isNotEmpty() }
     Scaffold(
-        topBar = { CenterAlignedTopAppBar(title = { Text("AI Chat", fontWeight = FontWeight.SemiBold) }) },
+        topBar = { CenterAlignedTopAppBar(title = { Text(loc("AI Chat"), fontWeight = FontWeight.SemiBold) }) },
         floatingActionButton = {
             val modelId = vm.defaultModelId()
             ExtendedFloatingActionButton(
                 onClick = { if (modelId != null) open(vm.newChat(modelId)) },
                 icon = { Icon(Icons.Default.Add, null) },
-                text = { Text("New chat") },
+                text = { Text(loc("New chat")) },
                 containerColor = Accent,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             )
@@ -42,9 +42,9 @@ fun ChatListScreen(vm: AppViewModel, open: (String) -> Unit) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.AutoMirrored.Filled.Chat, null, tint = Accent, modifier = Modifier.size(48.dp))
                         Spacer(Modifier.height(12.dp))
-                        Text("Ask anything", style = MaterialTheme.typography.titleLarge)
+                        Text(loc("Ask anything"), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(6.dp))
-                        Text("GPT, Claude, Gemini and more in one app.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(loc("GPT, Claude, Gemini and more in one app."), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -60,7 +60,7 @@ fun ChatListScreen(vm: AppViewModel, open: (String) -> Unit) {
                                     Text(vm.model(chat.modelId)?.title ?: chat.modelId, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.bodySmall)
                                 }
-                                IconButton(onClick = { vm.delete(chat.id) }) { Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                IconButton(onClick = { vm.delete(chat.id) }) { Icon(Icons.Default.Delete, loc("Delete"), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                             }
                         }
                     }
@@ -76,7 +76,7 @@ fun ErrorBox(message: String, retry: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
-            Button(onClick = retry, colors = ButtonDefaults.buttonColors(containerColor = Accent)) { Text("Try again") }
+            Button(onClick = retry, colors = ButtonDefaults.buttonColors(containerColor = Accent)) { Text(loc("Try again")) }
         }
     }
 }

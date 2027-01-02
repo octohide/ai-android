@@ -37,12 +37,12 @@ fun ChatScreen(vm: AppViewModel, chatId: String, back: () -> Unit) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, loc("Back")) } },
                 title = {
                     Row(Modifier.clip(RoundedCornerShape(20.dp)).clickable { pickModel = true }.padding(horizontal = 10.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(vm.model(chat.modelId)?.title ?: chat.modelId, fontWeight = FontWeight.SemiBold)
-                        Icon(Icons.Default.ExpandMore, "Choose model")
+                        Icon(Icons.Default.ExpandMore, loc("Choose model"))
                     }
                 },
             )
@@ -54,7 +54,7 @@ fun ChatScreen(vm: AppViewModel, chatId: String, back: () -> Unit) {
             ) {
                 OutlinedTextField(
                     value = input, onValueChange = { input = it },
-                    placeholder = { Text("Message") },
+                    placeholder = { Text(loc("Message")) },
                     modifier = Modifier.weight(1f), maxLines = 6, shape = RoundedCornerShape(22.dp),
                 )
                 Spacer(Modifier.width(8.dp))
@@ -63,7 +63,7 @@ fun ChatScreen(vm: AppViewModel, chatId: String, back: () -> Unit) {
                     enabled = input.isNotBlank() && !vm.sending,
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = Accent),
                     modifier = Modifier.size(52.dp),
-                ) { Icon(Icons.AutoMirrored.Filled.Send, "Send") }
+                ) { Icon(Icons.AutoMirrored.Filled.Send, loc("Send")) }
             }
         },
     ) { pad ->
@@ -120,7 +120,7 @@ private fun ModelSheet(vm: AppViewModel, current: String, onDismiss: () -> Unit,
                         }
                         if (m.description.isNotBlank()) Text(m.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text(if (m.isFree) "Free" else "⚡${m.credits}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (m.isFree) loc("Free") else "⚡${m.credits}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (m.id == current) {
                         Spacer(Modifier.width(8.dp))
                         Box(Modifier.size(8.dp).clip(CircleShape).background(Accent))

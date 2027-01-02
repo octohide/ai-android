@@ -47,11 +47,11 @@ fun CreationsScreen(vm: AppViewModel, open: (String) -> Unit) {
     val items = vm.creations.filter { tab == "all" || (tab == "video") == it.isVideo }
 
     Scaffold(topBar = {
-        CenterAlignedTopAppBar(title = { Text("My Creations", fontWeight = FontWeight.SemiBold) }, actions = { BalanceChip(vm.balance) })
+        CenterAlignedTopAppBar(title = { Text(loc("My Creations"), fontWeight = FontWeight.SemiBold) }, actions = { BalanceChip(vm.balance) })
     }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                listOf("all" to "All", "image" to "Images", "video" to "Videos").forEachIndexed { i, (k, label) ->
+                listOf("all" to loc("All"), "image" to loc("Images"), "video" to loc("Videos")).forEachIndexed { i, (k, label) ->
                     SegmentedButton(
                         selected = tab == k, onClick = { tab = k }, shape = SegmentedButtonDefaults.itemShape(i, 3),
                         colors = SegmentedButtonDefaults.colors(activeContainerColor = Accent, activeContentColor = MaterialTheme.colorScheme.onPrimary),
@@ -62,7 +62,7 @@ fun CreationsScreen(vm: AppViewModel, open: (String) -> Unit) {
                 vm.creationsLoading && vm.creations.isEmpty() ->
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Accent) }
                 items.isEmpty() -> Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                    Text("Your images and videos will appear here.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(loc("Your images and videos will appear here."), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 else -> LazyVerticalGrid(
                     columns = GridCells.Adaptive(160.dp),
@@ -72,7 +72,7 @@ fun CreationsScreen(vm: AppViewModel, open: (String) -> Unit) {
                 ) {
                     if (vm.email == null) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                         Column {
-                            SaveAccountCard(vm, "Sign in with Google to keep your creations and credits if you reinstall or change phones.")
+                            SaveAccountCard(vm, loc("Sign in with Google to keep your creations and credits if you reinstall or change phones."))
                             vm.accountMessage?.let { Text(it, color = Accent, modifier = Modifier.padding(top = 6.dp)) }
                         }
                     }
@@ -100,10 +100,11 @@ private fun CreationTile(c: Creation, onClick: () -> Unit) {
             "pending" -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 CircularProgressIndicator(color = Accent)
                 Spacer(Modifier.height(10.dp))
-                Text(if (c.isVideo) "Making your video…\n1–3 min" else "Making…", style = MaterialTheme.typography.bodySmall,
+                Text(if (c.isVideo) loc("Making your video…
+1–3 min") else loc("Making…"), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            else -> Text(c.error ?: "Failed", Modifier.align(Alignment.Center).padding(12.dp), color = MaterialTheme.colorScheme.error,
+            else -> Text(c.error ?: loc("Failed"), Modifier.align(Alignment.Center).padding(12.dp), color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall)
         }
         Text(
@@ -111,14 +112,14 @@ private fun CreationTile(c: Creation, onClick: () -> Unit) {
             modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color.Black.copy(alpha = 0.45f)).padding(8.dp),
         )
         Text(
-            if (c.isVideo) "VIDEO" else "IMAGE", style = MaterialTheme.typography.labelSmall, color = Color.White,
+            if (c.isVideo) loc("VIDEO") else loc("IMAGE"), style = MaterialTheme.typography.labelSmall, color = Color.White,
             modifier = Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(8.dp))
                 .background(Color.Black.copy(alpha = 0.5f)).padding(horizontal = 8.dp, vertical = 3.dp),
         )
     }
 }
 
-private val REASONS = listOf("sexual" to "Sexual content", "violence" to "Violence", "offensive" to "Offensive", "misinformation" to "Misinformation", "other" to "Other")
+private val REASONS = listOf("sexual" to loc("Sexual content"), "violence" to loc("Violence"), "offensive" to loc("Offensive"), "misinformation" to loc("Misinformation"), "other" to loc("Other"))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -133,16 +134,16 @@ fun ViewerScreen(vm: AppViewModel, id: String, back: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(c.modelTitle, maxLines = 1) },
-                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, loc("Back")) } },
                 actions = {
                     IconButton(onClick = {
                         scope.launch {
                             val ok = runCatching { Saver.save(context, c.url!!, c.isVideo) }.isSuccess
-                            Toast.makeText(context, if (ok) "Saved to gallery" else "Couldn't save", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, if (ok) loc("Saved to gallery") else loc("Couldn't save"), Toast.LENGTH_SHORT).show()
                         }
-                    }) { Icon(Icons.Default.Download, "Save") }
-                    IconButton(onClick = { reportOpen = true }) { Icon(Icons.Default.Flag, "Report") }
-                    IconButton(onClick = { vm.deleteCreation(c.id); back() }) { Icon(Icons.Default.Delete, "Delete") }
+                    }) { Icon(Icons.Default.Download, loc("Save")) }
+                    IconButton(onClick = { reportOpen = true }) { Icon(Icons.Default.Flag, loc("Report")) }
+                    IconButton(onClick = { vm.deleteCreation(c.id); back() }) { Icon(Icons.Default.Delete, loc("Delete")) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black),
             )
@@ -158,7 +159,7 @@ fun ViewerScreen(vm: AppViewModel, id: String, back: () -> Unit) {
 
     if (reportOpen) AlertDialog(
         onDismissRequest = { reportOpen = false },
-        title = { Text("Report this result") },
+        title = { Text(loc("Report this result")) },
         text = {
             Column {
                 REASONS.forEach { (key, label) ->
@@ -166,14 +167,14 @@ fun ViewerScreen(vm: AppViewModel, id: String, back: () -> Unit) {
                         reportOpen = false
                         scope.launch {
                             val ok = vm.report(c, key)
-                            Toast.makeText(context, if (ok) "Thanks, we'll review it" else "Couldn't send the report", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, if (ok) loc("Thanks, we'll review it") else loc("Couldn't send the report"), Toast.LENGTH_SHORT).show()
                         }
                     }, modifier = Modifier.fillMaxWidth()) { Text(label) }
                 }
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = { reportOpen = false }) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = { reportOpen = false }) { Text(loc("Cancel")) } },
     )
 }
 

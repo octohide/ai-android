@@ -37,21 +37,21 @@ fun PayError(err: ApiError) {
     val open = LocalOpenPaywall.current
     Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp)) {
         Column(Modifier.padding(12.dp)) {
-            Text(err.message ?: "Error", color = MaterialTheme.colorScheme.onErrorContainer)
+            Text(err.message ?: loc("Error"), color = MaterialTheme.colorScheme.onErrorContainer)
             if (err.needsPayment) {
                 Spacer(Modifier.height(8.dp))
-                Button(onClick = open, colors = ButtonDefaults.buttonColors(containerColor = Accent)) { Text("Get credits") }
+                Button(onClick = open, colors = ButtonDefaults.buttonColors(containerColor = Accent)) { Text(loc("Get credits")) }
             }
         }
     }
 }
 
 private fun periodName(p: String) = when (p) {
-    "P1W" -> "week"; "P1M" -> "month"; "P3M" -> "3 months"; "P6M" -> "6 months"; "P1Y" -> "year"; else -> p
+    "P1W" -> loc("week"); "P1M" -> loc("month"); "P3M" -> loc("3 months"); "P6M" -> loc("6 months"); "P1Y" -> loc("year"); else -> p
 }
 
 private fun planTitle(p: String) = when (p) {
-    "P1W" -> "Weekly"; "P1M" -> "Monthly"; "P3M" -> "3 months"; "P6M" -> "6 months"; "P1Y" -> "Yearly"; else -> "Premium"
+    "P1W" -> loc("Weekly"); "P1M" -> loc("Monthly"); "P3M" -> loc("3 months"); "P6M" -> loc("6 months"); "P1Y" -> loc("Yearly"); else -> loc("Premium")
 }
 
 @Composable
@@ -79,12 +79,12 @@ fun PaywallScreen(vm: AppViewModel, close: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Spacer(Modifier.height(24.dp))
-            Text("Get Premium", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(loc("Get Premium"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             listOf(
-                "Credits for videos and images every period",
-                "Best AI models: GPT, Claude, Gemini and more",
-                "More fast messages in chat",
-                "Unused credit packs never expire",
+                loc("Credits for videos and images every period"),
+                loc("Best AI models: GPT, Claude, Gemini and more"),
+                loc("More fast messages in chat"),
+                loc("Unused credit packs never expire"),
             ).forEach {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.CheckCircle, null, tint = Accent, modifier = Modifier.size(20.dp))
@@ -113,11 +113,11 @@ fun PaywallScreen(vm: AppViewModel, close: () -> Unit) {
                                 Text(planTitle(s.period), fontWeight = FontWeight.SemiBold)
                                 if (s.period == "P1Y") {
                                     Spacer(Modifier.width(8.dp))
-                                    Text("BEST VALUE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.Black,
+                                    Text(loc("BEST VALUE"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.Black,
                                         modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Accent).padding(horizontal = 6.dp, vertical = 2.dp))
                                 }
                             }
-                            val sub = listOfNotNull(s.trialText, credits?.let { "⚡$it credits / " + if (s.period == "P1W") "week" else "month" }).joinToString(" · ")
+                            val sub = listOfNotNull(s.trialText, credits?.let { "⚡$it " + loc("credits") + " / " + if (s.period == "P1W") loc("week") else loc("month") }).joinToString(" · ")
                             if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text("${s.price} / ${periodName(s.period)}", fontWeight = FontWeight.SemiBold)
@@ -133,10 +133,10 @@ fun PaywallScreen(vm: AppViewModel, close: () -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = Accent),
                 ) {
                     if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
-                    else Text(if (chosen?.trialText != null) "Start free trial" else "Continue", fontWeight = FontWeight.SemiBold)
+                    else Text(if (chosen?.trialText != null) loc("Start free trial") else loc("Continue"), fontWeight = FontWeight.SemiBold)
                 }
                 Text(
-                    "Renews automatically until canceled. Cancel anytime in Google Play → Subscriptions.",
+                    loc("Renews automatically until canceled. Cancel anytime in Google Play → Subscriptions."),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
@@ -144,33 +144,33 @@ fun PaywallScreen(vm: AppViewModel, close: () -> Unit) {
 
             if (packs.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
-                Text("Credit packs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("One-time purchase. Credits never expire.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(loc("Credit packs"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(loc("One-time purchase. Credits never expire."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 packs.forEach { p ->
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable(enabled = !busy) { buy(p) }.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("⚡${catalog?.creditPacks?.get(p.id) ?: ""} credits", Modifier.weight(1f), fontWeight = FontWeight.Medium)
+                        Text("⚡${catalog?.creditPacks?.get(p.id) ?: ""} " + loc("credits"), Modifier.weight(1f), fontWeight = FontWeight.Medium)
                         Text(p.price, color = Accent, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
 
-            if (vm.email == null) SaveAccountCard(vm, "Sign in with Google so your purchases and credits are never lost.")
+            if (vm.email == null) SaveAccountCard(vm, loc("Sign in with Google so your purchases and credits are never lost."))
             vm.accountMessage?.let { Text(it, color = Accent, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
 
             message?.let { Text(it, color = Accent, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                TextButton(onClick = { Billing.restore(userAsked = true) }) { Text("Restore") }
-                TextButton(onClick = { open("https://www.ultranex.info/termsofuse.html") }) { Text("Terms") }
-                TextButton(onClick = { open("https://www.ultranex.info/privacypolicy.html") }) { Text("Privacy") }
+                TextButton(onClick = { Billing.restore(userAsked = true) }) { Text(loc("Restore")) }
+                TextButton(onClick = { open("https://www.ultranex.info/termsofuse.html") }) { Text(loc("Terms")) }
+                TextButton(onClick = { open("https://www.ultranex.info/privacypolicy.html") }) { Text(loc("Privacy")) }
             }
         }
         IconButton(onClick = close, modifier = Modifier.statusBarsPadding().align(Alignment.TopEnd).padding(8.dp)) {
-            Icon(Icons.Default.Close, "Close")
+            Icon(Icons.Default.Close, loc("Close"))
         }
     }
 }

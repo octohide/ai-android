@@ -16,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.sdev.chatassistant.data.Billing
+import com.sdev.chatassistant.data.L10n
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        L10n.init(this)
         Billing.start(this)
         setContent {
             AIChatTheme {
@@ -36,10 +38,10 @@ class MainActivity : ComponentActivity() {
                 val nav = rememberNavController()
                 val route = nav.currentBackStackEntryAsState().value?.destination?.route
                 val tabs = listOf(
-                    Triple("home", "Home", Icons.Default.Home),
-                    Triple("chats", "Chat", Icons.AutoMirrored.Filled.Chat),
-                    Triple("create", "Create", Icons.Default.AutoAwesome),
-                    Triple("creations", "My Creations", Icons.Default.PhotoLibrary),
+                    Triple("home", loc("Home"), Icons.Default.Home),
+                    Triple("chats", loc("Chat"), Icons.AutoMirrored.Filled.Chat),
+                    Triple("create", loc("Create"), Icons.Default.AutoAwesome),
+                    Triple("creations", loc("My Creations"), Icons.Default.PhotoLibrary),
                 )
                 fun go(r: String) = nav.navigate(r) {
                     popUpTo(nav.graph.findStartDestination().id) { saveState = true }

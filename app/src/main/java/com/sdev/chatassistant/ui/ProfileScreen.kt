@@ -22,14 +22,14 @@ import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import com.sdev.chatassistant.data.Billing
 
-/** "Sign in with Google" button used on several screens. */
+/** loc("Sign in with Google") button used on several screens. */
 @Composable
 fun GoogleSignInButton(vm: AppViewModel, modifier: Modifier = Modifier) {
     val activity = LocalContext.current as? Activity
     OutlinedButton(onClick = { activity?.let(vm::signInWithGoogle) }, enabled = !vm.signingIn, modifier = modifier.height(48.dp), shape = RoundedCornerShape(14.dp)) {
         Text("G", fontWeight = FontWeight.Bold, color = Accent)
         Spacer(Modifier.width(10.dp))
-        Text("Sign in with Google")
+        Text(loc("Sign in with Google"))
     }
 }
 
@@ -57,8 +57,8 @@ fun ProfileScreen(vm: AppViewModel, back: () -> Unit) {
 
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text("Account", fontWeight = FontWeight.SemiBold) },
-            navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            title = { Text(loc("Account"), fontWeight = FontWeight.SemiBold) },
+            navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, loc("Back")) } },
         )
     }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -66,68 +66,68 @@ fun ProfileScreen(vm: AppViewModel, back: () -> Unit) {
                 Icon(Icons.Default.AccountCircle, null, Modifier.size(52.dp), tint = Accent)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text(vm.email ?: "Guest", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text(if (vm.email != null) "Signed in with Google" else "Not signed in", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(vm.email ?: loc("Guest"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(if (vm.email != null) loc("Signed in with Google") else loc("Not signed in"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (vm.email == null) {
-                SaveAccountCard(vm, "Sign in to keep your credits, creations and purchases if you reinstall the app or change phones.")
+                SaveAccountCard(vm, loc("Sign in to keep your credits, creations and purchases if you reinstall the app or change phones."))
             }
             vm.accountMessage?.let { Text(it, color = Accent) }
 
             Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Credits: ⚡${vm.balance ?: "…"}", fontWeight = FontWeight.SemiBold)
-                    Button(onClick = openPaywall, colors = ButtonDefaults.buttonColors(containerColor = Accent), modifier = Modifier.fillMaxWidth()) { Text("Get credits") }
-                    TextButton(onClick = { Billing.restore(userAsked = true) }) { Text("Restore purchases") }
+                    Text(loc("Credits:") + " ⚡${vm.balance ?: "…"}", fontWeight = FontWeight.SemiBold)
+                    Button(onClick = openPaywall, colors = ButtonDefaults.buttonColors(containerColor = Accent), modifier = Modifier.fillMaxWidth()) { Text(loc("Get credits")) }
+                    TextButton(onClick = { Billing.restore(userAsked = true) }) { Text(loc("Restore purchases")) }
                 }
             }
 
             RedeemCodeCard(vm)
 
             Column {
-                Text("Account ID (for support)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(loc("Account ID (for support)"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(uid, style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = { clipboard.setText(AnnotatedString(uid)) }, contentPadding = PaddingValues(0.dp)) { Text("Copy ID") }
+                TextButton(onClick = { clipboard.setText(AnnotatedString(uid)) }, contentPadding = PaddingValues(0.dp)) { Text(loc("Copy ID")) }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { open("https://www.ultranex.info/termsofuse.html") }) { Text("Terms") }
-                TextButton(onClick = { open("https://www.ultranex.info/privacypolicy.html") }) { Text("Privacy") }
+                TextButton(onClick = { open("https://www.ultranex.info/termsofuse.html") }) { Text(loc("Terms")) }
+                TextButton(onClick = { open("https://www.ultranex.info/privacypolicy.html") }) { Text(loc("Privacy")) }
             }
             if (vm.email != null) {
-                OutlinedButton(onClick = { confirmSignOut = true }, modifier = Modifier.fillMaxWidth()) { Text("Sign out") }
+                OutlinedButton(onClick = { confirmSignOut = true }, modifier = Modifier.fillMaxWidth()) { Text(loc("Sign out")) }
             }
         }
     }
     if (confirmSignOut) AlertDialog(
         onDismissRequest = { confirmSignOut = false },
-        title = { Text("Sign out?") },
-        text = { Text("Your credits and creations stay in your Google account. Sign in again to get them back.") },
-        confirmButton = { TextButton(onClick = { confirmSignOut = false; vm.signOut() }) { Text("Sign out") } },
-        dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text("Cancel") } },
+        title = { Text(loc("Sign out?")) },
+        text = { Text(loc("Your credits and creations stay in your Google account. Sign in again to get them back.")) },
+        confirmButton = { TextButton(onClick = { confirmSignOut = false; vm.signOut() }) { Text(loc("Sign out")) } },
+        dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text(loc("Cancel")) } },
     )
 }
 
-/** "Have a code?" — access codes (for example for store reviewers) add credits once per account. */
+/** loc("Have a code?") — access codes (for example for store reviewers) add credits once per account. */
 @Composable
 private fun RedeemCodeCard(vm: AppViewModel) {
     var open by remember { mutableStateOf(false) }
     var code by remember { mutableStateOf("") }
     if (!open) {
-        TextButton(onClick = { open = true }, contentPadding = PaddingValues(0.dp)) { Text("Have a code?") }
+        TextButton(onClick = { open = true }, contentPadding = PaddingValues(0.dp)) { Text(loc("Have a code?")) }
         return
     }
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = code, onValueChange = { code = it.take(64) }, singleLine = true,
-                label = { Text("Code") }, modifier = Modifier.fillMaxWidth(),
+                label = { Text(loc("Code")) }, modifier = Modifier.fillMaxWidth(),
             )
             Button(
                 onClick = { vm.redeemCode(code) }, enabled = code.isNotBlank() && !vm.redeeming,
                 colors = ButtonDefaults.buttonColors(containerColor = Accent), modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (vm.redeeming) "…" else "Redeem") }
+            ) { Text(if (vm.redeeming) "…" else loc("Redeem")) }
             vm.codeMessage?.let { Text(it, color = Accent) }
         }
     }

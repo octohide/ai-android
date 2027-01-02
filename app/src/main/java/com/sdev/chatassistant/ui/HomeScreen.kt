@@ -47,9 +47,9 @@ fun HomeScreen(
 ) {
     val catalog = vm.catalog
     Scaffold(topBar = {
-        TopAppBar(title = { Text("AI Chat & Video", fontWeight = FontWeight.SemiBold) }, actions = {
+        TopAppBar(title = { Text(loc("AI Chat & Video"), fontWeight = FontWeight.SemiBold) }, actions = {
             BalanceChip(vm.balance)
-            IconButton(onClick = openProfile) { Icon(androidx.compose.material.icons.Icons.Default.AccountCircle, "Account", tint = if (vm.email != null) Accent else MaterialTheme.colorScheme.onSurfaceVariant) }
+            IconButton(onClick = openProfile) { Icon(androidx.compose.material.icons.Icons.Default.AccountCircle, loc("Account"), tint = if (vm.email != null) Accent else MaterialTheme.colorScheme.onSurfaceVariant) }
         })
     }) { pad ->
         if (catalog == null) {
@@ -58,20 +58,20 @@ fun HomeScreen(
             return@Scaffold
         }
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-            Text("What do you want to create?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
+            Text(loc("What do you want to create?"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 16.dp))
             Spacer(Modifier.height(14.dp))
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickAction("Chat", "Ask anything", Icons.AutoMirrored.Filled.Chat, Color(0xFF10B981), Modifier.weight(1f)) {
+                QuickAction(loc("Chat"), loc("Ask anything"), Icons.AutoMirrored.Filled.Chat, Color(0xFF10B981), Modifier.weight(1f)) {
                     vm.defaultModelId()?.let { openChat(vm.newChat(it)) }
                 }
-                QuickAction("Image", "From text or photo", Icons.Default.Image, Color(0xFF8B5CF6), Modifier.weight(1f)) { openCreate("image") }
-                QuickAction("Video", "AI video maker", Icons.Default.Movie, Color(0xFFEF4444), Modifier.weight(1f)) { openCreate("video") }
+                QuickAction(loc("Image"), loc("From text or photo"), Icons.Default.Image, Color(0xFF8B5CF6), Modifier.weight(1f)) { openCreate("image") }
+                QuickAction(loc("Video"), loc("AI video maker"), Icons.Default.Movie, Color(0xFFEF4444), Modifier.weight(1f)) { openCreate("video") }
             }
 
             if (catalog.templates.isNotEmpty()) {
                 Spacer(Modifier.height(22.dp))
-                Text("Trending templates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                Text(loc("Trending templates"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 16.dp))
                 Spacer(Modifier.height(10.dp))
                 // Two rows that scroll sideways; cards grow on tablets.
@@ -93,7 +93,7 @@ fun HomeScreen(
 
             if (vm.agents.isNotEmpty()) {
                 Spacer(Modifier.height(22.dp))
-                Text("Meet Experts", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                Text(loc("Meet Experts"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 16.dp))
                 Spacer(Modifier.height(6.dp))
                 vm.agents.forEach { a -> AgentRow(a) { vm.startAgentChat(a)?.let(openChat) } }
@@ -132,7 +132,7 @@ fun TemplateCard(t: VideoTemplate, modelTitle: String, modifier: Modifier, onCli
                 Text(it, style = MaterialTheme.typography.labelSmall, color = Color.Black, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(6.dp).clip(RoundedCornerShape(6.dp)).background(Accent).padding(horizontal = 6.dp, vertical = 2.dp))
             }
-            Text("⚡${t.credits} · ${t.duration} sec", color = Color.White, style = MaterialTheme.typography.labelSmall,
+            Text("⚡${t.credits} · ${t.duration} " + loc("sec"), color = Color.White, style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.align(Alignment.BottomStart).padding(8.dp))
         }
         Spacer(Modifier.height(6.dp))

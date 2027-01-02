@@ -53,7 +53,7 @@ fun TemplateScreen(vm: AppViewModel, id: String, back: () -> Unit, onStarted: ()
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(t.title, fontWeight = FontWeight.SemiBold) },
-            navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, loc("Back")) } },
             actions = { BalanceChip(vm.balance) },
         )
     }) { pad ->
@@ -75,11 +75,11 @@ fun TemplateScreen(vm: AppViewModel, id: String, back: () -> Unit, onStarted: ()
                             if (uri == null) Icon(Icons.Default.AddPhotoAlternate, null, tint = Accent)
                             else {
                                 AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                                IconButton(onClick = { photos[i] = null }, modifier = Modifier.align(Alignment.TopEnd).size(28.dp)) { Icon(Icons.Default.Close, "Remove") }
+                                IconButton(onClick = { photos[i] = null }, modifier = Modifier.align(Alignment.TopEnd).size(28.dp)) { Icon(Icons.Default.Close, loc("Remove")) }
                             }
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text(input.label + if (input.optional) " (optional)" else "", style = MaterialTheme.typography.labelSmall,
+                        Text(input.label + if (input.optional) " (" + loc("optional") + ")" else "", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -111,7 +111,7 @@ fun TemplateScreen(vm: AppViewModel, id: String, back: () -> Unit, onStarted: ()
                 colors = ButtonDefaults.buttonColors(containerColor = Accent),
             ) {
                 if (vm.generating) CircularProgressIndicator(Modifier.size(22.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
-                else Text(if (ready) "Create · ⚡${t.credits}" else "Add your photo", fontWeight = FontWeight.SemiBold)
+                else Text(if (ready) loc("Create") + " · ⚡${t.credits}" else loc("Add your photo"), fontWeight = FontWeight.SemiBold)
             }
         }
     }

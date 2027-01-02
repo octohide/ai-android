@@ -50,7 +50,7 @@ object Billing {
                     BillingClient.BillingResponseCode.OK -> purchases?.forEach { handle(it) }
                     BillingClient.BillingResponseCode.USER_CANCELED -> busy.value = false
                     BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> { busy.value = false; restore() }
-                    else -> { busy.value = false; message.value = result.debugMessage.ifBlank { "Purchase failed (${result.responseCode})" } }
+                    else -> { busy.value = false; message.value = result.debugMessage.ifBlank { loc("Purchase failed") + " (${result.responseCode})" } }
                 }
             }
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
@@ -73,7 +73,7 @@ object Billing {
     fun load(subscriptionIds: List<String>, packs: Collection<String>) {
         packIds = packs.toSet()
         scope.launch {
-            if (!ready()) { message.value = "Google Play is not available on this device"; return@launch }
+            if (!ready()) { message.value = loc("Google Play is not available on this device"); return@launch }
             val c = client!!
             val subs = query(c, subscriptionIds, BillingClient.ProductType.SUBS).flatMap { d ->
                 val offers = d.subscriptionOfferDetails.orEmpty()
@@ -107,7 +107,7 @@ object Billing {
 
     fun buy(activity: Activity, item: StoreItem) {
         val c = client ?: return
-        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: run { message.value = "Not signed in yet, try again"; return }
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: run { message.value = loc("Not signed in yet, try again"); return }
         val pp = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(item.details)
         item.offerToken?.let { pp.setOfferToken(it) }
         val params = BillingFlowParams.newBuilder()
@@ -119,7 +119,7 @@ object Billing {
         val r = c.launchBillingFlow(activity, params)
         if (r.responseCode != BillingClient.BillingResponseCode.OK) {
             busy.value = false
-            message.value = r.debugMessage.ifBlank { "Could not open Google Play (${r.responseCode})" }
+            message.value = r.debugMessage.ifBlank { loc("Could not open Google Play") + " (${r.responseCode})" }
         }
     }
 
@@ -135,7 +135,7 @@ object Billing {
                     .filter { type == BillingClient.ProductType.SUBS || !it.isAcknowledged }
                     .forEach { found++; handle(it, quiet = !userAsked) }
             }
-            if (userAsked && found == 0) message.value = "No purchases to restore"
+            if (userAsked && found == 0) message.value = loc("No purchases to restore")
         }
     }
 
@@ -146,7 +146,7 @@ object Billing {
     private fun handle(p: Purchase, quiet: Boolean = false) {
         if (p.purchaseState == Purchase.PurchaseState.PENDING) {
             busy.value = false
-            message.value = "Payment is pending. Credits arrive once Google confirms it."
+            message.value = loc("Payment is pending. Credits arrive once Google confirms it.")
             return
         }
         if (p.purchaseState != Purchase.PurchaseState.PURCHASED) return
@@ -161,11 +161,11 @@ object Billing {
                     if (isPack) c.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { _, _ -> }
                     else if (!p.isAcknowledged) c.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { }
                 }
-                if (!quiet) message.value = if (isPack) "Credits added. Balance: ⚡$newBalance" else "Premium is on. Balance: ⚡$newBalance"
+                if (!quiet) message.value = (if (isPack) loc("Credits added. Balance:") else loc("Premium is on. Balance:")) + " ⚡$newBalance"
             } catch (e: ApiError) {
                 if (!quiet || e.code == "already_claimed") message.value = e.message
             } catch (e: Exception) {
-                if (!quiet) message.value = "Purchase saved, but the server could not be reached. It will be added on next start."
+                if (!quiet) message.value = loc("Purchase saved, but the server could not be reached. It will be added on next start.")
             } finally {
                 busy.value = false
             }
@@ -176,8 +176,8 @@ object Billing {
         MessageDigest.getInstance("SHA-256").digest(uid.toByteArray()).joinToString("") { "%02x".format(it) }
 
     private fun trialText(period: String): String {
-        val m = Regex("P(\\d+)([DWM])").find(period) ?: return "Free trial"
+        val m = Regex("P(\\d+)([DWM])").find(period) ?: return loc("Free trial")
         val n = m.groupValues[1].toInt() * if (m.groupValues[2] == "W") 7 else 1
-        return if (m.groupValues[2] == "M") "$n-month free trial" else "$n-day free trial"
+        return if (m.groupValues[2] == "M") loc("%d-month free trial").format(n.toInt()) else loc("%d-day free trial").format(n.toInt())
     }
 }

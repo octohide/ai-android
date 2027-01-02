@@ -59,17 +59,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun signInWithGoogle(activity: android.app.Activity) {
         if (signingIn) return
         signingIn = true
-        accountMessage = "Signing in…"
+        accountMessage = loc("Signing in…")
         viewModelScope.launch {
             val r = kotlinx.coroutines.withTimeoutOrNull(90_000) {
                 com.sdev.chatassistant.data.Account.signInWithGoogle(activity)
-            } ?: com.sdev.chatassistant.data.Account.Result.Failed("Google sign-in timed out (no answer from Google).")
+            } ?: com.sdev.chatassistant.data.Account.Result.Failed(loc("Google sign-in timed out (no answer from Google)."))
             signingIn = false
             email = com.sdev.chatassistant.data.Account.email
             accountMessage = when (r) {
-                is com.sdev.chatassistant.data.Account.Result.Linked -> "Signed in. Your credits and creations are saved to $email."
-                is com.sdev.chatassistant.data.Account.Result.Switched -> "Signed in to your existing account $email."
-                is com.sdev.chatassistant.data.Account.Result.Canceled -> "Sign-in canceled"
+                is com.sdev.chatassistant.data.Account.Result.Linked -> loc("Signed in. Your credits and creations are saved to %s.").format(email)
+                is com.sdev.chatassistant.data.Account.Result.Switched -> loc("Signed in to your existing account %s.").format(email)
+                is com.sdev.chatassistant.data.Account.Result.Canceled -> loc("Sign-in canceled")
                 is com.sdev.chatassistant.data.Account.Result.Failed -> r.message
             }
             if (r is com.sdev.chatassistant.data.Account.Result.Switched) accountChanged()
@@ -85,8 +85,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         codeMessage = null
         viewModelScope.launch {
             runCatching { Api.redeemCode(code.trim()) }
-                .onSuccess { balance = it; codeMessage = "Code accepted. Balance: ⚡$it" }
-                .onFailure { codeMessage = it.message ?: "Could not redeem the code" }
+                .onSuccess { balance = it; codeMessage = loc("Code accepted. Balance:") + " ⚡$it" }
+                .onFailure { codeMessage = it.message ?: loc("Could not redeem the code") }
             redeeming = false
         }
     }
@@ -133,7 +133,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: ApiError) {
                 generateError = e
             } catch (e: Exception) {
-                generateError = ApiError("network", e.message ?: "Network error")
+                generateError = ApiError("network", e.message ?: loc("Network error"))
             } finally {
                 generating = false
             }
@@ -195,7 +195,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: ApiError) {
                 generateError = e
             } catch (e: Exception) {
-                generateError = ApiError("network", e.message ?: "Network error")
+                generateError = ApiError("network", e.message ?: loc("Network error"))
             } finally {
                 generating = false
             }
@@ -216,7 +216,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             runCatching { Api.catalog() }
                 .onSuccess { catalog = it }
-                .onFailure { catalogError = it.message ?: "Network error" }
+                .onFailure { catalogError = it.message ?: loc("Network error") }
         }
     }
 
@@ -259,7 +259,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: ApiError) {
                 sendError = e
             } catch (e: Exception) {
-                sendError = ApiError("network", e.message ?: "Network error")
+                sendError = ApiError("network", e.message ?: loc("Network error"))
             } finally {
                 sending = false
             }
