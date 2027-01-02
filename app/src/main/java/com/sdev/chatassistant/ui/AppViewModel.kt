@@ -63,7 +63,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val r = kotlinx.coroutines.withTimeoutOrNull(90_000) {
                 com.sdev.chatassistant.data.Account.signInWithGoogle(activity)
-            } ?: com.sdev.chatassistant.data.Account.Result.Failed("Google sign-in timed out. Please try again.")
+            } ?: com.sdev.chatassistant.data.Account.Result.Failed("Google sign-in timed out (no answer from Google).")
             signingIn = false
             email = com.sdev.chatassistant.data.Account.email
             accountMessage = when (r) {

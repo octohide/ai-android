@@ -52,7 +52,8 @@ object Account {
 
     suspend fun signInWithGoogle(activity: Activity): Result {
         val idToken: String = try {
-            credentialManagerToken(activity)
+            kotlinx.coroutines.withTimeoutOrNull(30_000) { credentialManagerToken(activity) }
+                ?: throw IllegalStateException("Credential Manager did not answer in 30 s")
         } catch (e: Canceled) {
             return Result.Canceled
         } catch (first: Exception) {
@@ -106,7 +107,7 @@ object Account {
             .requestEmail()
             .build()
         val client = GoogleSignIn.getClient(activity, gso)
-        runCatching { client.signOut().await() } // always show the account chooser
+        kotlinx.coroutines.withTimeoutOrNull(5_000) { runCatching { client.signOut().await() } } // always show the chooser
         val data = suspendCancellableCoroutine { cont ->
             val key = "google-signin-" + System.nanoTime()
             var launcher: androidx.activity.result.ActivityResultLauncher<android.content.Intent>? = null
