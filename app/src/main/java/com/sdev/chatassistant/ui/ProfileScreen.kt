@@ -26,7 +26,7 @@ import com.sdev.chatassistant.data.Billing
 @Composable
 fun GoogleSignInButton(vm: AppViewModel, modifier: Modifier = Modifier) {
     val activity = LocalContext.current as? Activity
-    OutlinedButton(onClick = { activity?.let(vm::signInWithGoogle) }, modifier = modifier.height(48.dp), shape = RoundedCornerShape(14.dp)) {
+    OutlinedButton(onClick = { activity?.let(vm::signInWithGoogle) }, enabled = !vm.signingIn, modifier = modifier.height(48.dp), shape = RoundedCornerShape(14.dp)) {
         Text("G", fontWeight = FontWeight.Bold, color = Accent)
         Spacer(Modifier.width(10.dp))
         Text("Sign in with Google")

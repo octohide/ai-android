@@ -54,9 +54,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var email by mutableStateOf(com.sdev.chatassistant.data.Account.email)
     var accountMessage by mutableStateOf<String?>(null)
 
+    var signingIn by mutableStateOf(false)
+
     fun signInWithGoogle(activity: android.app.Activity) {
+        if (signingIn) return
+        signingIn = true
+        accountMessage = "Signing in…"
         viewModelScope.launch {
-            val r = com.sdev.chatassistant.data.Account.signInWithGoogle(activity)
+            val r = kotlinx.coroutines.withTimeoutOrNull(90_000) {
+                com.sdev.chatassistant.data.Account.signInWithGoogle(activity)
+            } ?: com.sdev.chatassistant.data.Account.Result.Failed("Google sign-in timed out. Please try again.")
+            signingIn = false
             email = com.sdev.chatassistant.data.Account.email
             accountMessage = when (r) {
                 is com.sdev.chatassistant.data.Account.Result.Linked -> "Signed in. Your credits and creations are saved to $email."

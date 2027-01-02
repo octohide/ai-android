@@ -159,13 +159,17 @@ object Account {
     private fun signingSha1(activity: Activity): String = try {
         val pm = activity.packageManager
         val sigs = if (Build.VERSION.SDK_INT >= 28) {
-            pm.getPackageInfo(activity.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-                .signingInfo?.apkContentsSigners
+            val info = pm.getPackageInfo(activity.packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo
+            if (info == null) null
+            else if (info.hasMultipleSigners()) info.apkContentsSigners
+            else info.signingCertificateHistory
         } else {
             pm.getPackageInfo(activity.packageName, PackageManager.GET_SIGNATURES).signatures
         }
-        val bytes = sigs?.firstOrNull()?.toByteArray() ?: return "?"
-        MessageDigest.getInstance("SHA-1").digest(bytes).joinToString(":") { "%02X".format(it) }
+        if (sigs.isNullOrEmpty()) return "?"
+        sigs.joinToString(" / ") { sig ->
+            MessageDigest.getInstance("SHA-1").digest(sig.toByteArray()).joinToString(":") { "%02X".format(it) }
+        }
     } catch (e: Exception) { "?" }
 
     /** Back to a fresh guest account on this phone. */
