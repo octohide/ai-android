@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.decode.VideoFrameDecoder
 import coil.request.ImageRequest
@@ -144,12 +145,34 @@ fun TemplateCard(t: VideoTemplate, modelTitle: String, modifier: Modifier, onCli
 @Composable
 private fun AgentRow(a: Agent, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        AsyncImage(a.iconUrl, null, contentScale = ContentScale.Crop,
-            modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant))
+        if (a.iconUrl.isNotBlank()) {
+            AsyncImage(a.iconUrl, null, contentScale = ContentScale.Crop,
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant))
+        } else {
+            val (emoji, tint) = agentBadge(a.title)
+            Box(Modifier.size(44.dp).clip(CircleShape).background(tint.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+                Text(emoji, fontSize = 22.sp)
+            }
+        }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(a.title, fontWeight = FontWeight.Medium)
             Text(a.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
+}
+
+/** Fallback badge when an expert has no icon: an emoji that fits the title and a soft color. */
+private fun agentBadge(title: String): Pair<String, Color> {
+    val t = title.lowercase()
+    val emoji = listOf(
+        "translat" to "🌍", "homework" to "📐", "email" to "✉️", "message" to "✉️", "summar" to "📝",
+        "writing" to "✍️", "grammar" to "🔤", "prompt" to "🎨", "fashion" to "👗", "interior" to "🛋️",
+        "relationship" to "💞", "motivation" to "🔥", "study" to "📚", "idea" to "💡", "astrolog" to "🔮",
+        "dream" to "🌙", "gift" to "🎁", "business" to "📈", "marketing" to "📈", "product" to "🛍️",
+        "seo" to "🔎", "financ" to "💰", "legal" to "⚖️", "travel" to "✈️", "fitness" to "💪",
+        "nutrition" to "🥗", "recipe" to "🍳", "code" to "💻", "program" to "💻", "health" to "🩺",
+    ).firstOrNull { t.contains(it.first) }?.second ?: "🤖"
+    val palette = listOf(Color(0xFF10B981), Color(0xFF8B5CF6), Color(0xFFF59E0B), Color(0xFF3B82F6), Color(0xFFEF4444), Color(0xFFEC4899))
+    return emoji to palette[(title.hashCode() and 0x7fffffff) % palette.size]
 }
