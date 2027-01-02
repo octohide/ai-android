@@ -167,8 +167,7 @@ object Account {
         } else {
             pm.getPackageInfo(activity.packageName, PackageManager.GET_SIGNATURES).signatures
         }
-        if (sigs.isNullOrEmpty()) return "?"
-        sigs.joinToString(" / ") { sig ->
+        if (sigs.isNullOrEmpty()) "?" else sigs.joinToString(" / ") { sig ->
             MessageDigest.getInstance("SHA-1").digest(sig.toByteArray()).joinToString(":") { "%02X".format(it) }
         }
     } catch (e: Exception) { "?" }
