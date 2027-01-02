@@ -1,5 +1,7 @@
 package com.sdev.chatassistant.ui
 
+import com.sdev.chatassistant.data.loc
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*

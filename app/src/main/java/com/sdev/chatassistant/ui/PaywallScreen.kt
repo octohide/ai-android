@@ -1,5 +1,7 @@
 package com.sdev.chatassistant.ui
 
+import com.sdev.chatassistant.data.loc
+
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri

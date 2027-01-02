@@ -1,5 +1,7 @@
 package com.sdev.chatassistant.ui
 
+import com.sdev.chatassistant.data.loc
+
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

@@ -1,5 +1,7 @@
 package com.sdev.chatassistant
 
+import com.sdev.chatassistant.data.loc
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent

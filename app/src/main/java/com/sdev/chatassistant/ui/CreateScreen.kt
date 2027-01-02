@@ -1,5 +1,7 @@
 package com.sdev.chatassistant.ui
 
+import com.sdev.chatassistant.data.loc
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
