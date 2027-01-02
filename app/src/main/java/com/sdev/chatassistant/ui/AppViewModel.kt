@@ -76,6 +76,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    var codeMessage by mutableStateOf<String?>(null)
+    var redeeming by mutableStateOf(false)
+
+    fun redeemCode(code: String) {
+        if (redeeming || code.isBlank()) return
+        redeeming = true
+        codeMessage = null
+        viewModelScope.launch {
+            runCatching { Api.redeemCode(code.trim()) }
+                .onSuccess { balance = it; codeMessage = "Code accepted. Balance: ⚡$it" }
+                .onFailure { codeMessage = it.message ?: "Could not redeem the code" }
+            redeeming = false
+        }
+    }
+
     fun signOut() {
         viewModelScope.launch {
             runCatching { com.sdev.chatassistant.data.Account.signOut() }

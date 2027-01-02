@@ -83,6 +83,8 @@ fun ProfileScreen(vm: AppViewModel, back: () -> Unit) {
                 }
             }
 
+            RedeemCodeCard(vm)
+
             Column {
                 Text("Account ID (for support)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(uid, style = MaterialTheme.typography.bodySmall)
@@ -105,4 +107,28 @@ fun ProfileScreen(vm: AppViewModel, back: () -> Unit) {
         confirmButton = { TextButton(onClick = { confirmSignOut = false; vm.signOut() }) { Text("Sign out") } },
         dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text("Cancel") } },
     )
+}
+
+/** "Have a code?" — access codes (for example for store reviewers) add credits once per account. */
+@Composable
+private fun RedeemCodeCard(vm: AppViewModel) {
+    var open by remember { mutableStateOf(false) }
+    var code by remember { mutableStateOf("") }
+    if (!open) {
+        TextButton(onClick = { open = true }, contentPadding = PaddingValues(0.dp)) { Text("Have a code?") }
+        return
+    }
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = code, onValueChange = { code = it.take(64) }, singleLine = true,
+                label = { Text("Code") }, modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = { vm.redeemCode(code) }, enabled = code.isNotBlank() && !vm.redeeming,
+                colors = ButtonDefaults.buttonColors(containerColor = Accent), modifier = Modifier.fillMaxWidth(),
+            ) { Text(if (vm.redeeming) "…" else "Redeem") }
+            vm.codeMessage?.let { Text(it, color = Accent) }
+        }
+    }
 }

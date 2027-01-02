@@ -79,6 +79,11 @@ object Api {
         post("google/purchase", JSONObject().put("product_id", productId).put("purchase_token", token))
             .optJSONObject("balance")?.optInt("credits") ?: balance()
 
+    /** Redeems an access code (e.g. for store reviewers). Returns the new balance. */
+    suspend fun redeemCode(code: String): Int =
+        post("promo/redeem", JSONObject().put("code", code))
+            .optJSONObject("balance")?.optInt("credits") ?: balance()
+
     /** Server checks a Google Play subscription and turns the plan on. Returns the new balance. */
     suspend fun googleSubscription(token: String): Int =
         post("google/subscription", JSONObject().put("purchase_token", token))
