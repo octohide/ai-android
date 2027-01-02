@@ -102,8 +102,7 @@ private fun CreationTile(c: Creation, onClick: () -> Unit) {
             "pending" -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 CircularProgressIndicator(color = Accent)
                 Spacer(Modifier.height(10.dp))
-                Text(if (c.isVideo) loc("Making your video…
-1–3 min") else loc("Making…"), style = MaterialTheme.typography.bodySmall,
+                Text(if (c.isVideo) loc("Making your video…\n1–3 min") else loc("Making…"), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> Text(c.error ?: loc("Failed"), Modifier.align(Alignment.Center).padding(12.dp), color = MaterialTheme.colorScheme.error,
